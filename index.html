@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f48fb1">
+<title>오늘의 카드</title>
+<meta property="og:title" content="오늘의 카드">
+<meta property="og:description" content="매일 조금씩 복습하는 나만의 의학 플래시카드">
+<meta property="og:type" content="website">
+<meta name="description" content="매일 조금씩 복습하는 나만의 의학 플래시카드">
+<meta name="apple-mobile-web-app-title" content="오늘의 카드">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23ffe3ee'/><ellipse cx='8' cy='8.5' rx='5' ry='5.5' fill='%23dfc29b'/><rect x='5.5' y='7' width='1' height='1.4' fill='%231b1b1b'/><rect x='9.5' y='7' width='1' height='1.4' fill='%231b1b1b'/><rect x='6.5' y='9' width='3' height='1.4' fill='%231b1b1b'/><rect x='7.2' y='9.3' width='1.6' height='.7' fill='%23f6e27a'/></svg>">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:image" content="icon.png">
+<script>window.STANDALONE=true</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8fb,#231a1f);--ink:light-dark(#4a3a42,#fbeff4);--mute:light-dark(#8f7a85,#c4aab6);
+--line:light-dark(#f3dbe5,#4a3440);--card:light-dark(#fff,#2c2027);--soft:light-dark(#fff1f6,#33262d);
+--sky:#f6a5c0;--skyd:#e07ea3;--pinkt:light-dark(#b9446f,#ffb3cd);--grn:#58a700;--grnl:light-dark(#d7ffb8,#1f3a10);--grnb:#58cc02;--grnd:#46a302;
+--red:#ea2b2b;--redl:light-dark(#ffdfe0,#3e1d1f);--org:#ff9600;--gold:#ffc800;--pur:#ce82ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+#app{max-width:720px;margin:0 auto;padding:0 16px 110px;min-height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.top .brand{font-family:Jua;font-size:22px;color:var(--pinkt);margin-right:auto}
+.pill{display:flex;align-items:center;gap:5px;font-weight:900;font-size:17px}
+.pill svg{width:24px;height:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:16px;border:0;
+ background:var(--sky);color:#5a1832;font-weight:900;font-size:16px;letter-spacing:.02em;box-shadow:0 4px 0 var(--skyd);cursor:pointer;text-transform:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--skyd)}
+.btn.wide{width:100%}
+.btn.g{background:var(--grnb);color:#fff;box-shadow:0 4px 0 var(--grnd)}
+.btn.r{background:var(--red);color:#fff;box-shadow:0 4px 0 #b81f1f}
+.btn.o{background:var(--card);color:var(--pinkt);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.ghost{background:transparent;color:var(--mute);box-shadow:none;border:0;min-height:44px}
+.btn:disabled{background:var(--line);box-shadow:0 4px 0 light-dark(#cfcfcf,#2a3940);color:var(--mute);cursor:default}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:center;background:light-dark(#ffe3ee,#3a2330);
+ border-radius:28px;padding:22px;margin:6px 0 22px}
+.hero .mas{width:100%;max-width:220px;justify-self:center}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:700;margin-bottom:14px;position:relative}
+.goal{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.ring{width:64px;height:64px;flex:none}
+.counts{font-size:14px;color:var(--mute);margin-top:10px;text-align:center}
+.sec{margin:26px 0 12px;font-size:22px}
+.deck{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;background:var(--card)}
+.tile{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-family:Jua;font-size:26px;color:#fff}
+.deck h3{font-size:19px}.deck p{margin:2px 0 6px;font-size:13px;color:var(--mute)}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+.tag{font-size:12px;font-weight:700;color:var(--mute)}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--bg);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+.nav button{flex:1;max-width:200px;background:none;border:2px solid transparent;border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer;min-height:52px}
+.nav button.on{color:var(--pinkt);border-color:light-dark(#f8bcd2,#7a3f58);background:light-dark(#ffe3ee,#3a2330)}
+.nav svg{width:24px;height:24px}
+/* lesson */
+.lt{display:flex;align-items:center;gap:14px;padding:16px 0}
+.lt .x{background:none;border:0;padding:8px;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px}
+.lt .bar{flex:1;height:16px}.lt .bar i{background:var(--grnb)}
+.qkind{font-weight:900;color:var(--pur);font-size:14px;margin:8px 0}
+.q{font-size:clamp(21px,5vw,26px);font-weight:700;line-height:1.4;white-space:pre-line;margin:0 0 20px}
+.fc{border:2px solid var(--line);border-radius:22px;padding:22px;min-height:180px;background:var(--card);white-space:pre-line;font-size:17px}
+.fc .lab{font-weight:900;color:var(--mute);font-size:13px;margin-bottom:8px}
+.opts{display:grid;gap:12px}
+.opt{text-align:start;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);box-shadow:0 4px 0 var(--line);cursor:pointer;font-size:16px;min-height:56px;display:flex;gap:12px;align-items:center}
+.opt b{flex:none;width:28px;height:28px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.opt.sel{border-color:#f8bcd2;background:light-dark(#ffe3ee,#3a2330);box-shadow:0 4px 0 #f8bcd2}
+.opt.ok{border-color:var(--grnb);background:var(--grnl);box-shadow:0 4px 0 var(--grnb)}
+.opt.no{border-color:var(--red);background:var(--redl);box-shadow:0 4px 0 var(--red)}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:2px solid var(--line);background:var(--bg);z-index:10}
+.foot .in{max-width:720px;margin:0 auto}
+.foot.good{background:var(--grnl);border-color:transparent}
+.foot.bad{background:var(--redl);border-color:transparent}
+.fb{font-family:Jua;font-size:24px;margin-bottom:4px}
+.good .fb{color:var(--grn)}.bad .fb{color:var(--red)}
+.fbt{white-space:pre-line;font-size:15px;margin-bottom:12px}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grades .btn{flex-direction:column;gap:0;padding:6px 4px;min-height:58px;font-size:15px}
+.grades small{font-weight:500;font-size:12px;opacity:.9}
+/* result */
+.res{text-align:center;padding:30px 0}
+.res h1{font-size:38px;color:var(--gold);margin:12px 0 22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 26px}
+.st{border:2px solid var(--gold);border-radius:18px;overflow:hidden}
+.st span{display:block;background:var(--gold);color:#fff;font-weight:900;font-size:13px;padding:4px}
+.st b{display:block;font-size:24px;padding:10px 4px;font-family:Jua;font-weight:400}
+.st.b{border-color:var(--sky)}.st.b span{background:var(--sky)}
+.st.o{border-color:var(--org)}.st.o span{background:var(--org)}
+/* manage */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:2px solid var(--line);border-radius:99px;padding:8px 14px;background:var(--card);font-weight:700;cursor:pointer;min-height:44px}
+.chip.on{border-color:var(--pinkt);color:var(--pinkt)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card);cursor:pointer;text-align:start}
+.badge{font-size:12px;font-weight:900;border-radius:8px;padding:3px 8px;color:#fff;background:var(--pur)}
+.badge.flip{background:var(--sky)}.badge.type{background:var(--org)}
+.item .t{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.due{font-size:12px;color:var(--mute);white-space:nowrap}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.ch input[type=radio]{width:24px;height:24px;accent-color:var(--grnb)}
+.iconbtn{background:none;border:0;color:var(--mute);min-width:44px;min-height:44px;cursor:pointer;font-size:20px}
+/* stats */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;padding:10px 0}
+.wk{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mute)}
+.wk i{display:block;width:100%;max-width:38px;background:var(--sky);border-radius:8px 8px 4px 4px;min-height:4px}
+.wk.today i{background:var(--org)}.wk.today{color:var(--org);font-weight:900}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{border:2px solid var(--line);border-radius:18px;padding:14px;background:var(--card)}
+.kpi b{display:block;font-family:Jua;font-size:30px;font-weight:400}
+.kpi span{font-size:13px;color:var(--mute)}
+.box{border:2px solid var(--line);border-radius:20px;padding:16px;background:var(--card);margin-bottom:14px}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mute);margin:12px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .box{max-width:420px;width:100%}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:60;max-width:90vw}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.9);opacity:.4}100%{transform:scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mas{animation:bob 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.hero{grid-template-columns:minmax(0,1fr)}.hero .mas{max-width:150px}.grades .btn{font-size:14px}}
+
+.cast{width:100%;max-width:280px;justify-self:center}
+.cast .bob1{animation:bob 2.6s ease-in-out infinite}.cast .bob2{animation:bob 2.6s ease-in-out .5s infinite}.cast .bob3{animation:bob 2.6s ease-in-out 1s infinite}
+.topics{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;grid-column:1/-1}
+.topics .lab{flex:none;font-size:13px;font-weight:700;color:var(--mute);align-self:center}
+.tchip{flex:none;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--soft);font-weight:700;font-size:14px;cursor:pointer;min-height:40px;box-shadow:0 3px 0 var(--line)}
+.tchip small{color:var(--mute);font-weight:500;margin-left:4px}
+.tchip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.lt .add{background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-weight:900;color:var(--pinkt);cursor:pointer;min-height:40px;font-size:14px}
+.cloze{font-size:18px;line-height:2.3;white-space:pre-line;border:2px solid var(--line);border-radius:22px;padding:16px 18px;background:var(--card)}
+.slot{display:inline-block;min-width:74px;min-height:38px;line-height:1.3;vertical-align:middle;border:0;border-bottom:3px solid var(--line);background:var(--soft);border-radius:10px 10px 4px 4px;padding:6px 10px;margin:2px 2px;font-weight:700;cursor:pointer;color:inherit;font-size:16px}
+.slot.f{border:2px solid var(--line);border-bottom-width:4px;background:var(--card)}
+.slot.ok{border-color:var(--grnb);background:var(--grnl);color:var(--grn)}
+.slot.no{border-color:var(--red);background:var(--redl);color:var(--red)}
+.slot .fix{display:block;font-size:12px;color:var(--grn)}
+.given{font-weight:700;color:var(--pinkt);border-bottom:2px dotted var(--sky)}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.tile2{border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);box-shadow:0 4px 0 var(--line);font-weight:700;cursor:pointer;min-height:48px;font-size:16px}
+.tile2.used{color:transparent;background:var(--line);box-shadow:none;cursor:default}
+.expl{margin-top:18px;border-radius:18px;padding:16px;background:var(--soft);white-space:pre-line;font-size:16px}
+.expl .lab{font-weight:900;font-size:13px;color:var(--mute);margin-bottom:6px}
+mark{background:light-dark(#fff176,#8a6d00);color:inherit;border-radius:3px;padding:0 1px;cursor:pointer}
+#hlbtn{position:fixed;z-index:40;left:50%;transform:translateX(-50%);top:12px;background:#ffd400;color:#3c3c3c;border:0;border-radius:99px;padding:10px 18px;font-weight:900;box-shadow:0 4px 0 #d9b400,0 6px 18px rgba(0,0,0,.2);cursor:pointer;min-height:44px}
+.fbrow{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.fbrow svg{width:64px;height:64px;flex:none}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-weight:700}
+.switch input{width:52px;height:30px;accent-color:var(--grnb)}
+.ttl{font-size:12px;color:var(--mute);display:block}
+.pics{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto;gap:10px;max-width:340px}
+.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;border:3px solid #1f1f1f;background:#fff;display:block}
+.pics .big{grid-row:1/3;height:100%;aspect-ratio:auto}
+.pics .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pics .mini img{border-radius:14px}
+.res .pics{margin:0 auto}
+img.pic{width:64px;height:64px;object-fit:cover;border-radius:16px;border:3px solid #1f1f1f;background:#fff;flex:none}
+.empty img.pic{width:150px;height:150px}
+.pics img:first-child{animation:bob 2.6s ease-in-out infinite}
+.fz{display:block}.cast.fz{width:100%;max-width:230px;margin:0 auto;animation:bob 2.6s ease-in-out infinite}
+.fbrow .fz{width:70px;height:92px;flex:none}.empty .fz{width:150px;margin:0 auto}
+.pr{display:block;max-width:100%;height:auto;mix-blend-mode:multiply}
+:root[data-theme=dark] .pr{mix-blend-mode:normal;border-radius:18px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pr{mix-blend-mode:normal;border-radius:18px}}
+.pr.cast{width:100%;max-width:280px;margin:0 auto}
+.hero .pr.cast{background:#fff;border-radius:24px;padding:6px}
+.fbrow .pr{width:96px;height:auto;flex:none;border-radius:12px;background:#fff}
+.empty .pr{width:200px;margin:0 auto}
+.res .pr.cast{max-width:300px}
+.credit{font-size:12px;color:var(--mute);text-align:center;margin-top:28px}
+#hlbtn{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#fff;box-shadow:0 4px 0 #d0d0d0,0 6px 18px rgba(0,0,0,.2)}
+#hlbtn span{font-weight:900;font-size:14px;margin-right:2px}
+#hlbtn button{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #3c3c3c;cursor:pointer;padding:0}
+.chip .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.note-card .nq{font-weight:700;margin:4px 0 10px}
+.nh{display:flex;gap:10px;align-items:baseline;margin:6px 0;white-space:pre-line}
+.nk{flex:none;font-size:12px;font-weight:700;color:var(--mute);width:58px}
+.expl.mn{background:light-dark(#fff6d6,#3a3214);border:2px dashed #f5c842}
+.pix{display:block;image-rendering:pixelated}
+.pix.cast{width:100%;max-width:240px;margin:0 auto;animation:bob 2.6s steps(4) infinite}
+.fbrow .pix{width:72px;height:78px;flex:none}
+.empty .pix{width:130px;margin:0 auto}
+.res .pix.cast{max-width:220px}
+.nav button{max-width:160px}
+</style>
+</head>
+<body>
+<div id="app"><div class="top"><span class="brand">오늘의 카드</span></div><p class="empty">불러오는 중이에요…</p></div>
+<div id="layer"></div>
+<script type="application/json" id="seed">{"decks": {"hyponatremia": {"name": "저나트륨혈증", "desc": "유효 삼투압, SIADH 진단, 수분 제한, 교정 속도", "order": 1, "color": "pink"}}, "cards": {"hn-01": {"deck": "hyponatremia", "order": 1, "topic": "삼투압과 BUN", "type": "cloze", "q": "유효 삼투압 계산식을 완성해요", "text": "① 2×{{Na}} + {{glucose}}/18\n② 측정 Sosm − {{BUN}}/{{2.8}}", "distractors": ["K", "Cr", "albumin", "28"], "a": "urea는 세포막을 자유롭게 통과하는 ineffective osmole이라 tonicity를 계산할 때 빼요. glucose·BUN 단위는 mg/dL예요.", "mn": "BUN은 '투명 손님': 삼투압 측정값엔 끼지만 물은 못 끌어요 → 유효 삼투압에선 빼요. 나누는 수는 BUN 2.8(이팔청춘), glucose 18."}, "hn-02": {"type": "type", "q": "BUN(mg/dL)을 mOsm/kg로 바꾸려면 몇으로 나눌까요?", "answers": ["2.8"], "a": "urea 분자 안 질소 2개 = 28 g/mol이라 BUN/2.8 = mmol/L이에요. glucose는 180 g/mol이라 /18.", "deck": "hyponatremia", "order": 2, "topic": "삼투압과 BUN", "mn": "BUN 2.8 = '이팔(28)청춘'의 소수점 버전. 질소 2개 × 14 = 28이라서요."}, "hn-03": {"type": "mc", "q": "urea(BUN)가 측정 삼투압은 올리지만 tonicity에는 영향이 없는 이유는?", "choices": ["세포막을 자유롭게 통과해 세포 안팎 농도가 같아지기 때문", "신장에서 전부 재흡수되기 때문", "알부민에 결합해 있기 때문", "삼투압 측정기가 urea를 측정하지 못하기 때문"], "correct": 0, "a": "• 유효 삼투질(effective osmole): 세포막을 잘 못 지나가서 막 양쪽에 농도 차를 만들고 물을 끌어당기는 용질이에요. 예: Na, glucose(인슐린이 없을 때), mannitol.\n• 비유효 삼투질(ineffective osmole): 세포막을 자유롭게 지나가 안팎 농도가 같아지므로 물을 끌어당기지 못하는 용질이에요. 예: urea, 에탄올.\nurea는 비유효 삼투질이라 측정 Sosm은 올리지만 tonicity(유효 삼투압)는 바꾸지 않아요.", "deck": "hyponatremia", "order": 3, "topic": "삼투압과 BUN"}, "hn-04": {"type": "mc", "q": "Na 125, 측정 Sosm 290, BUN 84 mg/dL, glucose 정상. 해석은?", "choices": ["유효 Sosm ≈ 260, 저장성 저나트륨혈증", "Sosm이 정상이니 위저나트륨혈증(pseudohyponatremia)", "고장성 저나트륨혈증", "BUN이 높아 등장성이므로 치료가 필요 없음"], "correct": 0, "a": "• 유효 삼투압(tonicity): 물을 실제로 끌어당기는 용질(Na, glucose)만 센 삼투압이에요. 측정 Sosm은 urea까지 다 세기 때문에 BUN이 높으면 실제보다 높게 보여요.\n• 계산: BUN 84 ÷ 2.8 = 30 → 290 − 30 = 260 (\u003c275) → 저장성 저나트륨혈증이에요.\n• 위저나트륨혈증(pseudohyponatremia): 지질·단백이 아주 많아 희석 측정법(indirect ISE)에서 Na만 낮게 나오는 경우로, 측정 Sosm은 정상이고 실제 tonicity도 정상이에요. 이 문제는 유효 Sosm이 낮으니 해당하지 않아요.", "deck": "hyponatremia", "order": 4, "topic": "삼투압과 BUN"}, "hn-05": {"deck": "hyponatremia", "order": 5, "topic": "urea·용질 원리", "type": "cloze", "q": "SIAD에서 urea가 Na를 올리는 원리를 완성해요", "text": "ADH가 계속 작용하면 {{Uosm}}이 거의 고정돼요.\n소변량 ≈ 하루 {{용질}} 배설량 ÷ Uosm\n→ urea로 용질을 늘리면 {{소변량}}이 늘어 free water가 빠져요. ({{삼투성}} 이뇨)\n흔한 용량: 하루 {{15–30}} g", "distractors": ["Sosm", "UNa", "60–90", "Na 재흡수"], "a": "같은 원리로 NaCl 정제나 단백 섭취(대사되면 urea)도 용질을 늘려 효과가 있어요.", "mn": "소변량 = 용질 ÷ Uosm. ADH가 분모(Uosm)를 꽉 잡고 있으면 분자(용질)를 늘려요 → urea·소금·단백 '분자 보충 3총사'."}, "hn-06": {"type": "mc", "q": "하루 용질 배설 600 mOsm, Uosm 600(고정)인 SIAD 환자. urea 30 g(≈500 mOsm)을 더하면 하루 소변량은 약?", "choices": ["약 1.8 L", "약 1 L", "약 0.5 L", "약 3 L"], "correct": 0, "a": "왜 이런 식이 나올까요?\n• 삼투압(mOsm/kg)은 '물 1 kg에 녹은 용질 양'이에요. 그래서 소변 물의 양 = 소변 용질 양 ÷ Uosm 이에요.\n• 우리 몸은 하루 600–900 mOsm쯤의 용질(Na·K 염, urea)을 소변으로 내보내야 해요. 이 양은 먹는 것(소금·단백)이 정해요.\n• 정상에서는 ADH가 줄었다 늘었다 하며 Uosm을 약 50–1200 사이로 바꿔 소변량을 조절해요. SIAD에서는 ADH가 계속 작용해 Uosm이 높게 고정돼요. 그러면 소변량을 바꿀 수 있는 건 용질 양뿐이에요.\n\n계산\n• 지금: 600 ÷ 600 = 1 L. 하루 1.5 L를 마시면 약 0.5 L가 남아 Na가 희석돼요(불감 손실은 빼고 단순화).\n• urea 30 g ÷ 60 g/mol = 0.5 mol = 500 mOsm\n• (600 + 500) ÷ 600 ≈ 1.8 L. 같은 양을 마셔도 0.8 L가 더 빠져나가요.\n\n반대로 tea-and-toast처럼 용질을 적게 먹으면, 소변을 최대로 묽게 해도 만들 수 있는 소변량이 적어 hypoNa가 생겨요.", "deck": "hyponatremia", "order": 6, "topic": "urea·용질 원리"}, "hn-07": {"deck": "hyponatremia", "order": 7, "topic": "초기 검사", "type": "cloze", "q": "저나트륨혈증 초기 검사: Na, Sosm, UNa, Uosm 외에 더 낼 혈액검사를 완성해요", "text": "{{glucose}}: 고혈당에 의한 hypoNa 배제\n{{uric acid}}: SIADH면 \u003c4로 낮음\n{{BUN·Cr}}: 신기능, 유효 Sosm·FE 계산\n{{TSH·fT4}}: 갑상선기능저하 배제\n{{AM cortisol}}: 부신기능저하 배제\n{{TG·total protein}}: 위저나트륨혈증 의심 시", "distractors": ["CRP", "HbA1c", "PTH", "AST·ALT"], "a": "왜 필요한지\n• glucose: 고혈당이면 세포 안 물이 밖으로 빠져나와 Na가 희석돼요(고장성 hypoNa). 물을 제한해도 고쳐지지 않으니 먼저 걸러내요. glucose가 100 mg/dL 오를 때마다 Na는 약 1.6–2.4 떨어지므로 교정 Na로 판단해요.\n• uric acid: SIADH에서는 혈액량이 살짝 늘어 요산 배설이 늘고 \u003c4 mg/dL로 낮아요. 저혈량이면 반대로 높아서 감별에 써요. FEUA 계산에도 필요해요.\n• BUN·Cr: SIADH 필수 기준에 '신기능 정상'이 있어요. BUN은 유효 Sosm(−BUN/2.8)과 FEurea에, Cr은 FENa·FEurea·FEUA 계산에 들어가요. BUN/Cr 비가 높으면 저혈량 쪽이에요.\n• TSH·fT4: 심한 갑상선기능저하증은 심박출과 GFR이 줄고 ADH가 늘어 hypoNa를 만들어요. 배제해야 SIADH라고 할 수 있어요.\n• AM cortisol: cortisol이 부족하면 CRH와 함께 ADH 분비가 늘고 물 배설이 줄어요. 특히 뇌하수체성 부신기능저하는 검사 소견이 SIADH와 똑같아서 꼭 배제해요. 스테로이드를 끊은 환자에서 더 신경 써요.\n• TG·total protein: 지질이나 단백이 아주 많으면 혈장 속 물 비율이 줄어, 희석해서 재는 방식(indirect ISE)의 Na가 낮게 나와요(위저나트륨혈증). Sosm이 정상이면 의심하고, 가스분석기(direct ISE) Na로 확인해요.", "mn": "'당요, 신갑부지!' → 당(glucose)·요(요산)·신(BUN·Cr)·갑(갑상선)·부(부신 cortisol)·지(지질·단백)."}, "hn-08": {"deck": "hyponatremia", "order": 8, "topic": "초기 검사", "type": "cloze", "q": "저나트륨혈증 초기 spot urine 검사를 완성해요", "text": "UNa, Uosm에 더해 {{UK#1}}, {{UCr#1}}, {{Uurea#1}}, {{Uuric acid#1}}\n→ {{FENa}}, FEurea, FEUA 계산\n→ Furst 비율 = ({{UNa}} + UK) ÷ PNa", "distractors": ["Uglucose", "Uprotein", "UCl"], "a": "UK·UCr·Uurea·Uuric acid는 순서가 달라도 정답이에요.\n• UCr: 모든 FE 계산의 분모에 들어가요(소변이 얼마나 농축됐는지 보정).\n• Uurea·Uuric acid: FEurea, FEUA를 계산해요. 이뇨제를 쓰면 FENa보다 FEurea가 더 믿을 만해요.\n• UK: Furst 비율 (UNa+UK)/PNa로 수분 제한 효과를 예측해요.", "mn": "소변은 'K·Cr·요소·요산' 4종 세트 → FE 3총사(Na·urea·요산)와 Furst 비율까지 한 번에 계산돼요."}, "hn-09": {"type": "mc", "q": "이뇨제를 쓰는 중일 때 volume 상태를 볼 지표로 FENa보다 나은 것은?", "choices": ["FEurea", "UNa", "Uosm", "serum uric acid"], "correct": 0, "a": "• FENa(Na 분획배설률): 콩팥에서 걸러진 Na 중 소변으로 나간 비율이에요. (UNa × PCr) ÷ (PNa × UCr) × 100.\n• FEurea(urea 분획배설률): 같은 식에 Na 대신 urea를 넣어요. (Uurea × PCr) ÷ (BUN × UCr) × 100.\n• 이뇨제(loop·thiazide)는 Na 배설을 직접 늘려서, 혈량이 부족해도 FENa가 높게 나와 믿기 어려워요. urea는 주로 근위세뇨관에서 재흡수되어 이뇨제 영향을 덜 받아요.\n• FEurea \u003c35%면 저혈량(prerenal) 쪽, >55%면 SIADH 쪽이에요.", "deck": "hyponatremia", "order": 9, "topic": "초기 검사"}, "hn-10": {"type": "type", "q": "SIADH에서 FEurea는 보통 몇 % 초과일까요? (숫자만)", "answers": ["55", ">55", "55%", ">55%"], "a": "FEurea(urea 분획배설률) = 걸러진 urea 중 소변으로 나간 비율 = (Uurea × PCr) ÷ (BUN × UCr) × 100.\nSIADH에서는 혈량이 살짝 늘어 근위세뇨관 재흡수가 줄어서 >55%로 높아요. 저혈량이면 재흡수가 늘어 \u003c35%로 낮아요.", "deck": "hyponatremia", "order": 10, "topic": "초기 검사", "mn": "FEurea '삼오(35)는 말랐다, 오오(55)는 오오~ 물이 많네!' → \u003c35% 저혈량, >55% SIADH."}, "hn-11": {"deck": "hyponatremia", "order": 11, "topic": "SIADH 진단", "type": "cloze", "q": "SIADH 진단기준(Schwartz–Bartter) 필수 항목을 완성해요", "text": "① 유효 Sosm \u003c {{275}}\n② Uosm > {{100}}\n③ 임상적 {{정상 혈량}}\n④ 정상 염분 섭취에서 UNa > {{30}}\n⑤ {{갑상선#1}}·{{부신#1}} 기능 정상\n⑥ {{신기능}} 정상, 최근 {{이뇨제}} 사용 없음", "distractors": ["285", "300", "20", "저혈량", "간기능"], "a": "빈칸은 매번 다르게 4개씩 나와요. CKD 환자는 ⑥을 만족하지 못해 진단이 까다로워요.", "mn": "숫자는 작은 것부터 30 → 100 → 275: 소변 Na → 소변 Osm → 혈청 Osm ('소·소·혈' 순서로 커져요). 나머지는 '정상 혈량 + 갑·부·신 정상 + 이뇨제 없음'."}, "hn-12": {"deck": "hyponatremia", "order": 12, "topic": "SIADH 진단", "type": "cloze", "q": "SIADH 보조 소견을 완성해요", "text": "serum uric acid \u003c {{4}} mg/dL\nBUN \u003c {{10}} mg/dL\nFENa > {{0.5}}%, FEurea > {{55}}%, FEUA > {{12}}%\n{{N/S}} 투여로 교정되지 않고, {{수분 제한}}으로 좋아짐", "distractors": ["6", "20", "35", "3% saline"], "a": "", "mn": "'요산 4, BUN 10 아래' = 물에 희석돼서 낮아요. FE 셋은 'Na 공오(0.5), urea 오오(55), 요산 십이(12)' 위."}, "hn-13": {"type": "mc", "q": "다음 중 SIADH 필수 기준이 아니라 보조 소견인 것은?", "choices": ["serum uric acid \u003c4 mg/dL", "Uosm >100", "UNa >30", "갑상선·부신 기능 정상"], "correct": 0, "a": "• 필수 기준(Schwartz–Bartter): SIADH라고 부르려면 모두 있어야 하는 조건이에요. 유효 Sosm \u003c275, Uosm >100, 임상적 정상 혈량, 정상 염분 섭취에서 UNa >30, 갑상선·부신 기능 정상, 신기능 정상·최근 이뇨제 없음.\n• 보조 소견: 없어도 진단할 수 있지만, 있으면 SIADH 쪽으로 더 기울게 해 주는 소견이에요. 요산 \u003c4, BUN \u003c10, FENa >0.5%, FEurea >55%, FEUA >12%, N/S로 교정되지 않고 수분 제한으로 좋아짐.\n요산이 낮은 이유는 SIADH에서 혈량이 살짝 늘어 요산 재흡수가 줄고 배설이 늘기 때문이에요.", "deck": "hyponatremia", "order": 13, "topic": "SIADH 진단"}, "hn-14": {"type": "type", "q": "SIADH 필수 기준에서 Uosm은 몇 초과? (숫자만)", "answers": ["100", ">100"], "a": "Uosm \u003c100이면 ADH가 억제된 상태로, 심인성 다음증이나 저용질 섭취를 생각해요.", "deck": "hyponatremia", "order": 14, "topic": "SIADH 진단", "mn": "Uosm 100 = '백 점 넘으면 ADH 근무 중'. 100 아래면 ADH가 퇴근한 상태(다음증·저용질)."}, "hn-15": {"type": "mc", "q": "CKD 환자에서 SIADH 진단이 까다로운 이유로 가장 알맞은 것은?", "choices": ["필수 기준에 '신기능 정상'이 있고, 신장 자체의 Na 소실·농축 장애가 소변 지표를 흐리기 때문", "CKD에서는 ADH가 분비되지 않기 때문", "CKD에서는 Sosm을 측정할 수 없기 때문", "CKD 환자는 항상 고혈량이기 때문"], "correct": 0, "a": "BUN이 높아 BUN \u003c10 같은 보조 소견도 맞지 않아요.", "deck": "hyponatremia", "order": 15, "topic": "SIADH 진단"}, "hn-16": {"type": "mc", "q": "'수분 제한 1 L/day'에 포함되는 것은?", "choices": ["경구 수분 + IV fluid + TPN + 약 희석액·carrier 전부", "경구 수분만", "IV fluid만", "경구 수분과 TPN만"], "correct": 0, "a": "몸에 들어가는 물 전부예요. 숨은 free water(약 희석액, carrier)를 꼭 챙겨요.", "deck": "hyponatremia", "order": 16, "topic": "수분 제한", "mn": "수분 제한 = '입 + 혈관 + 튜브' 전부: 경구, IV, TPN, 약 희석액·carrier."}, "hn-17": {"deck": "hyponatremia", "order": 17, "topic": "수분 제한", "type": "cloze", "q": "Furst 비율 공식과 해석을 완성해요", "text": "({{UNa#1}} + {{UK#1}}) ÷ {{PNa}}\n\u003c 0.5 → 수분 {{1 L}}/day 이하\n0.5–1 → {{500 mL}}/day 이하\n> 1 → 수분 제한만으로는 {{부족}}해요. 용질이나 loop 이뇨제를 더해요.", "distractors": ["UCl", "Uosm", "2 L", "충분"], "a": "Furst 비율이란? 소변 속 전해질(Na+K) 농도가 혈청 Na보다 얼마나 진한지 보는 값이에요.\n• 1보다 크면 소변이 혈장보다 전해질이 진해서, 소변을 볼수록 오히려 free water가 몸에 남아요 → 물을 거의 끊어도 Na가 잘 안 올라요.\n• 작을수록 소변으로 free water가 잘 빠지니 덜 제한해도 돼요.\nUNa와 UK는 순서가 달라도 정답이에요.", "mn": "Furst 비율은 시소예요. 비율이 올라갈수록 물은 더 줄여요: \u003c0.5 → 1 L, 0.5–1 → 0.5 L, >1 → 물 제한으로는 안 돼요."}, "hn-18": {"type": "mc", "q": "UNa 70, UK 20, PNa 125. Furst 비율에 따른 수분 제한은?", "choices": ["500 mL/day 이하", "1 L/day 이하", "1.5 L/day 이하", "수분 제한만으로 충분하지 않음"], "correct": 0, "a": "Furst 비율이란? (소변 Na + 소변 K) ÷ 혈청 Na. 소변 속 전해질이 혈청 Na보다 얼마나 진한지 보는 값이에요. 1보다 크면 소변을 볼수록 오히려 free water가 몸에 남아서 물 제한만으로는 Na가 안 올라요. 작을수록 free water가 잘 빠지니 덜 제한해도 돼요.\n해석: \u003c0.5 → 1 L/day 이하, 0.5–1 → 500 mL/day 이하, >1 → 수분 제한만으로는 부족해요.\n이 문제: (70 + 20) ÷ 125 = 0.72 → 0.5–1 구간 → 500 mL/day 이하.", "deck": "hyponatremia", "order": 18, "topic": "수분 제한"}, "hn-19": {"deck": "hyponatremia", "order": 19, "topic": "수분 제한", "type": "cloze", "q": "수분 제한이 실패할 가능성이 큰 소견(유럽 가이드라인)을 완성해요", "text": "Uosm > {{500}}\n(UNa+UK)/PNa > {{1}}\n24시간 소변량 \u003c {{1.5}} L\n1 L 미만 제한 24–48시간에도 Na 상승 \u003c {{2}}", "distractors": ["300", "0.5", "3", "5"], "a": "", "mn": "실패 신호 '오·일·일점오·이' → Uosm 500, 비율 1, 소변 1.5 L, Na 상승 2."}, "hn-20": {"deck": "hyponatremia", "order": 20, "topic": "추가 치료", "type": "cloze", "q": "SIAD형 저나트륨혈증: 수분 제한에 더할 것을 완성해요", "text": "1. {{NaCl}} 정제, 하루 수 g 분복\n2. {{단백}} 섭취 늘리기\n3. 저용량 {{furosemide}} + NaCl\n4. IV 희석액·carrier를 {{N/S}}로, TPN은 농축\n5. 통증·오심·유발 약물 조절, {{TFT}}·cortisol 확인\n6. 안 되면 {{urea}}, {{tolvaptan}}은 신장내과와 상의", "distractors": ["thiazide", "D5W", "spironolactone"], "a": "", "mn": "'소·단·푸·N·원·유' → 소금, 단백, 푸로세마이드, N/S로 희석액 바꾸기, 원인(통증·약물) 조절, 유레아·톨밥탄."}, "hn-21": {"type": "mc", "q": "SIAD에서 저용량 loop 이뇨제(furosemide)가 도움이 되는 기전은?", "choices": ["수질 농도 기울기를 낮춰 소변을 덜 농축시켜 free water 배설을 늘림", "ADH 분비를 직접 억제함", "집합관의 V2 수용체를 차단함", "Na 재흡수를 늘려 혈중 Na를 올림"], "correct": 0, "a": "• 수질 농도 기울기: 헨레 고리의 NKCC2 수송체가 Na·K·Cl을 수질로 퍼 올려 만드는 진한 환경이에요. 이게 있어야 ADH가 집합관에서 물을 수질 쪽으로 끌어갈 수 있어요.\n• furosemide가 NKCC2를 막으면 기울기가 약해져, ADH가 있어도 소변을 덜 진하게 만들어요 → free water 배설이 늘어요.\n• Na도 함께 빠지니 NaCl과 같이 써요. V2 수용체를 직접 막는 건 tolvaptan이에요.", "deck": "hyponatremia", "order": 21, "topic": "추가 치료"}, "hn-22": {"type": "mc", "q": "ADH 분비를 자극해 SIAD를 일으키는 원인으로 거리가 먼 것은?", "choices": ["amlodipine", "opioid", "SSRI", "carbamazepine"], "correct": 0, "a": "통증, 오심, 수술 후 상태, 폐·중추신경 질환도 흔한 원인이에요.", "deck": "hyponatremia", "order": 22, "topic": "SIADH 진단", "mn": "SIADH 약물 'CCC-SOP' → Carbamazepine, Cyclophosphamide, Chlorpropamide, SSRI, Opioid, PPI."}, "hn-23": {"deck": "hyponatremia", "order": 23, "topic": "추가 치료", "type": "cloze", "q": "tolvaptan 쓸 때 주의할 점을 완성해요", "text": "교정이 너무 {{빨라질}} 수 있어요 → 입원해서 시작, Na 자주 확인\n시작 첫 24시간은 {{수분 제한}}을 하지 않아요\n{{간독성}} 위험이 있어 장기간·간질환에서 주의\n보통 신장내과와 상의해 정해요", "distractors": ["느려질", "신독성", "NaCl 정제"], "a": "", "mn": "톨밥탄은 '하이패스 톨게이트' → 너무 빨리 통과(과교정) 조심, 첫날은 물 제한 금지, 간 검사 챙기기."}, "hn-24": {"deck": "hyponatremia", "order": 24, "topic": "교정 속도", "type": "cloze", "q": "만성 저나트륨혈증 교정 속도 한계를 완성해요", "text": "일반: 24시간에 {{10–12}} mmol/L 넘지 않기 (목표 4–8)\n유럽: 첫 24시간 {{10}}, 이후 매 24시간 {{8}}\nODS 고위험: 24시간에 {{8}} 이하 (목표 {{4–6}})", "distractors": ["15–20", "6", "12", "2–3"], "a": "", "mn": "짝수 계단 4·6·8·10·12 → 고위험은 목표 4–6·한계 8, 일반은 한계 10–12."}, "hn-25": {"type": "mc", "q": "삼투성 탈수초 증후군(ODS) 고위험 인자가 아닌 것은?", "choices": ["CKD", "Na ≤105", "저칼륨혈증", "알코올 사용장애·영양불량·진행된 간질환"], "correct": 0, "a": "• ODS(삼투성 탈수초 증후군): 만성 저나트륨혈증에 적응하느라 세포 속 용질을 줄여 둔 뇌세포가, Na를 너무 빨리 올리면 물을 빼앗겨 쪼그라들면서 수초(myelin)가 손상되는 병이에요. 교정 2–6일 뒤 구음장애, 삼킴곤란, 사지마비, 의식 저하로 나타나요.\n• 고위험 인자: Na ≤105, 저칼륨혈증, 알코올 사용장애, 영양불량, 진행된 간질환.\n• CKD 자체는 고전적인 고위험 인자가 아니에요. 그래도 천천히 교정하는 건 안전한 선택이에요.", "deck": "hyponatremia", "order": 25, "topic": "교정 속도", "mn": "ODS 고위험 'ALKMN + 105' → Alcohol, Liver(간질환), K 낮음, Malnutrition(영양불량), Na ≤105."}}}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bold=h=>h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const rich=s=>bold(esc(s));
+const DAY=864e5;
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
+const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const COLORS={pink:'#f48fb1',sky:'#1cb0f6',green:'#58cc02',orange:'#ff9600',purple:'#ce82ff',red:'#ff4b4b',gold:'#ffc800',teal:'#00c2a8'};
+const CNAME={pink:'핑크',sky:'하늘',green:'초록',orange:'주황',purple:'보라',red:'빨강',gold:'노랑',teal:'청록'};
+const KIND={flip:'뒤집기',mc:'객관식',type:'단답형',cloze:'빈칸 채우기'};
+const CHEER=['좋아요!','완벽해요, 공주님!','정답이에요!','멋져요!','바로 그거예요!','실력 늘고 있어요!'];
+const COMFORT=['괜찮아요, 곧 다시 나와요','아깝다! 한 번 더 봐요','이번에 익히면 돼요'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const CLZ=/\{\{(.+?)\}\}/g;
+const clozeParts=t=>{const out=[];let last=0,m;CLZ.lastIndex=0;while((m=CLZ.exec(t||''))){if(m.index>last)out.push({s:t.slice(last,m.index)});{const [bb,gg]=m[1].split('#');out.push({b:bb.trim(),g:(gg||'').trim()})}last=m.index+m[0].length}if(last<(t||'').length)out.push({s:t.slice(last)});return out};
+const clozeFull=t=>String(t||'').replace(CLZ,(m,x)=>x.split('#')[0]);
+function clozeEval(c,z){
+ const parts=clozeParts(c.text);const ok=z.hide.map(()=>false),fix=z.hide.map(()=>'');
+ const groups={};z.hide.forEach((pi,j)=>{const g=parts[pi].g;const key=g?'g'+g:'s'+j;(groups[key]=groups[key]||[]).push(j)});
+ for(const js of Object.values(groups)){
+  const pool=js.map(j=>parts[z.hide[j]].b);const left=[...pool];
+  js.forEach(j=>{const t=z.fill[j]==null?'':z.tiles[z.fill[j]].t;const k=left.findIndex(a=>norm(a)===norm(t));if(k>=0){ok[j]=true;left.splice(k,1)}});
+  js.forEach(j=>{if(!ok[j])fix[j]=left.shift()||''});
+ }
+ return {ok,fix};
+}
+
+const S={db:null,uid:null,ready:false,err:'',decks:new Map(),cards:new Map(),srs:new Map(),hl:new Map(),
+ profile:null,profileLoaded:false,view:'home',deckSel:'all',lesson:null,draft:null,result:null,modal:null,exportText:''};
+const P=()=>Object.assign({xp:0,streak:0,lastDay:'',days:{},goal:20,newPer:7,sound:true},S.profile||{});
+
+/* ---------- sound ---------- */
+let AC=null,NOISE=null;
+function sfx(kind){
+ if(!P().sound)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  const t0=AC.currentTime+.005,out=AC.destination;
+  const tone=(f,st,du,type='square',vol=.09,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+du);g.gain.setValueAtTime(vol,t0+st);g.gain.setValueAtTime(vol,t0+st+du*.7);g.gain.exponentialRampToValueAtTime(.0008,t0+st+du);o.connect(g).connect(out);o.start(t0+st);o.stop(t0+st+du+.02)};
+  if(kind==='ok'){ // 뾰로롱: 8비트 상승 아르페지오 + 반짝임
+   [1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.055,.09,'square',.07));
+   tone(2637,.22,.28,'square',.05);tone(3136,.27,.24,'triangle',.05);
+  }else if(kind==='bad'){tone(392,0,.14,'square',.07,330);tone(262,.13,.3,'square',.07,196)}
+  else if(kind==='done'){[784,988,1175,1568].forEach((f,i)=>tone(f,i*.09,.12,'square',.07));[1319,1568,2093].forEach((f,i)=>tone(f,.4+i*.07,.14,'square',.06));tone(2093,.65,.5,'triangle',.08)}
+  else if(kind==='tap'){ // 도각: 짧은 타자 소리
+   if(!NOISE){const len=AC.sampleRate*.05;NOISE=AC.createBuffer(1,len,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+   const s=AC.createBufferSource();s.buffer=NOISE;s.playbackRate.value=.85+Math.random()*.35;
+   const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400+Math.random()*900;bp.Q.value=1.2;
+   const g=AC.createGain();g.gain.value=.55;s.connect(bp).connect(g).connect(out);s.start(t0);
+   tone(150+Math.random()*40,0,.035,'triangle',.22,90);
+  }
+ }catch(e){}
+}
+
+/* 픽셀 솜털참새 (공주님 캐릭터를 도트로) */
+function pixelBird(pose,cls='',lab='솜털참새'){
+ const W=24,H=26,cx=12,cy=11.5,rx=7.6,ry=8.6;const px={};
+ const set=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)px[x+','+y]=c};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)set(x,y,'T')}
+ // spikes
+ const n=18;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+.17;for(const r of [1.02,1.16]){const x=Math.floor(cx+rx*r*Math.cos(a)),y=Math.floor(cy+ry*r*Math.sin(a));set(x,y,'K')}}
+ // shading
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(px[x+','+y]==='T'){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx>.35&&dy>.2&&dx*dx+dy*dy>.55)px[x+','+y]='S'}}
+ // eyes
+ if(pose==='party'){set(8,10,'K');set(9,9,'K');set(10,10,'K');set(14,10,'K');set(15,9,'K');set(16,10,'K')}
+ else{set(9,10,'K');set(9,9,'K');set(15,10,'K');set(15,9,'K')}
+ // beak
+ for(let x=10;x<=14;x++){set(x,12,'K');set(x,14,'K')}set(9,13,'K');set(15,13,'K');for(let x=10;x<=14;x++)set(x,13,x>=11&&x<=13?'Y':'K');
+ if(pose==='yay'||pose==='party'){set(12,14,'R')}
+ // blush
+ set(7,12,'P');set(17,12,'P');
+ // legs
+ for(let y=20;y<=23;y++){set(10,y,'K');set(14,y,'K')}set(9,23,'K');set(15,23,'K');
+ // arms
+ const arm={idle:[[3,13],[2,14],[1,15],[2,16],[3,17],[20,13],[21,14],[22,15],[21,16],[20,17]],
+  yay:[[3,9],[2,8],[1,7],[1,6],[0,5],[20,9],[21,8],[22,7],[22,6],[23,5]],
+  party:[[3,9],[2,8],[1,7],[1,6],[0,5],[20,9],[21,8],[22,7],[22,6],[23,5]],
+  oops:[[4,16],[3,17],[3,18],[4,19],[19,16],[20,17],[20,18],[19,19]]}[pose]||[];
+ arm.forEach(([x,y])=>set(x,y,'K'));
+ const extra=[];
+ if(pose==='oops'){[[19,4],[19,5],[18,5],[20,5],[19,6]].forEach(([x,y])=>extra.push([x,y,'B']))}
+ if(pose==='party'){[[2,1],[1,2],[2,2],[3,2],[2,3],[21,1],[20,2],[21,2],[22,2],[21,3]].forEach(([x,y])=>extra.push([x,y,'G']))}
+ extra.forEach(([x,y,c])=>set(x,y,c));
+ const C={T:'#dfc29b',S:'#c9a77c',K:'#1b1b1b',Y:'#f6e27a',P:'#f2a3a3',R:'#e0524f',B:'#7cc7ff',G:'#ffd23f'};
+ let r='';for(const k in px){const [x,y]=k.split(',');r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${C[px[k]]}"/>`}
+ const dy=pose==='party'?-1:0;
+ return `<svg class="pix ${cls}" viewBox="0 -1 ${W} ${H+1}" shape-rendering="crispEdges" role="img" aria-label="${lab}"><rect x="5" y="24" width="14" height="1" fill="rgba(0,0,0,.12)"/><g transform="translate(0 ${dy})">${r}</g></svg>`;
+}
+const CHARS={a:{}};
+function chara(k,m,cls='',lab){return pixelBird(m==='party'?'yay':m==='sad'?'oops':'idle',cls,lab)}
+function cast(m){return pixelBird(m==='party'?'party':'idle','cast')}
+const I={
+ fire:'<svg viewBox="0 0 24 24"><path fill="#ff9600" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6.5C9 10 10 11 11 11c0-3-1-6 1-9z"/><path fill="#ffc800" d="M12 13c.5 2 3 3 3 5.5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 .3 1 1 1.5 1.5 1.5-.3-1.5-.5-2.5 0-4z"/></svg>',
+ fireOff:'<svg viewBox="0 0 24 24"><path fill="#c8c8c8" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6.5C9 10 10 11 11 11c0-3-1-6 1-9z"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24"><path fill="#ffc800" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>',
+ cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v12"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M4 21h16" stroke-linecap="round"/></svg>'
+};
+function ring(v,max){
+ const r=26,c=2*Math.PI*r,p=Math.min(1,max?v/max:0);
+ return `<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/>
+ <circle cx="32" cy="32" r="${r}" fill="none" stroke="${p>=1?'var(--grnb)':'var(--gold)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 32 32)"/>
+ ${p>=1?'<path d="M22 33l7 7 13-15" fill="none" stroke="var(--grnb)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':`<text x="32" y="38" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor">${Math.round(p*100)}%</text>`}</svg>`;
+}
+
+/* ---------- highlights ---------- */
+const HLC=[{n:'노랑',c:'rgba(255,230,0,.5)',d:'#ffe600'},{n:'분홍',c:'rgba(255,105,160,.38)',d:'#ff69a0'},{n:'초록',c:'rgba(60,220,130,.4)',d:'#3cdc82'},{n:'하늘',c:'rgba(40,170,255,.35)',d:'#28aaff'},{n:'주황',c:'rgba(255,150,30,.45)',d:'#ff961e'}];
+const hlItem=x=>typeof x==='string'?{t:x,c:0}:{t:String(x?.t||''),c:+x?.c||0};
+function srcOf(c,f){return f==='t'?clozeFull(c.text):f==='q'?String(c.q||''):f==='mn'?String(c.mn||''):String(c.a||'')}
+function findSnip(src,sn){
+ let i=src.indexOf(sn);if(i>=0)return [i,i+sn.length];
+ const re=new RegExp(sn.trim().split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));
+ const m=re.exec(src);return m?[m.index,m.index+m[0].length]:null;
+}
+function hlHtml(c,f){
+ const src=srcOf(c,f),list=((S.hl.get(c.id)||{})[f]||[]).map(hlItem);
+ if(!list.length)return rich(src);
+ const rs=[];list.forEach((h,i)=>{const r=findSnip(src,h.t);if(r)rs.push([r[0],r[1],h.c,i])});
+ rs.sort((a,b)=>a[0]-b[0]);
+ let out='',p=0;
+ for(let [a,b,col,i] of rs){if(a<p)a=p;if(b<=a)continue;out+=esc(src.slice(p,a))+`<mark style="background:${(HLC[col]||HLC[0]).c}" data-act="unhl" data-c="${esc(c.id)}" data-f="${f}" data-i="${i}">`+esc(src.slice(a,b))+'</mark>';p=b}
+ return bold(out+esc(src.slice(p)));
+}
+function saveHl(id){if(!S.uid)return;const d=S.hl.get(id)||{};const ref=S.db.doc('data/users/'+S.uid+'/profile').collection('hl').doc(id);write(()=>d&&Object.values(d).some(v=>v&&v.length)?ref.set(d):ref.delete())}
+function selInfo(){
+ const sel=window.getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return null;
+ const txt=sel.toString();if(txt.trim().length<2)return null;
+ const r=sel.getRangeAt(0);const el=n=>(n.nodeType===1?n:n.parentElement)?.closest('[data-hl]');
+ const a=el(r.startContainer),b=el(r.endContainer);if(!a||a!==b)return null;
+ return {txt,c:a.dataset.c,f:a.dataset.hl};
+}
+let hlT;
+function onSel(){clearTimeout(hlT);hlT=setTimeout(()=>{const i=selInfo();let b=$('#hlbtn');
+ if(!i){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='hlbtn';b.setAttribute('role','toolbar');b.setAttribute('aria-label','형광펜 색');
+  b.innerHTML='<span>형광펜</span>'+HLC.map((h,k)=>`<button data-k="${k}" aria-label="${h.n} 형광펜" style="background:${h.d}"></button>`).join('');
+  document.body.appendChild(b);
+  b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(k!=null)addHl(+k)})}
+},120)}
+function addHl(col=0){
+ const i=selInfo();$('#hlbtn')?.remove();if(!i)return;
+ const c=S.cards.get(i.c);if(!c)return;
+ const src=srcOf(c,i.f);const r=findSnip(src,i.txt.trim());if(!r){toast('이 부분은 칠할 수 없어요');return}
+ const d={...(S.hl.get(c.id)||{})};d[i.f]=[...(d[i.f]||[]).map(hlItem),{t:src.slice(r[0],r[1]),c:col}];S.hl.set(c.id,d);
+ window.getSelection().removeAllRanges();saveHl(c.id);sfx('tap');render();
+}
+function rmHl(t){
+ const id=t.dataset.c,f=t.dataset.f,i=+t.dataset.i;
+ const d={...(S.hl.get(id)||{})};d[f]=(d[f]||[]).map(hlItem).filter((_,k)=>k!==i);
+ S.hl.set(id,d);saveHl(id);toast('형광펜을 지웠어요');render();
+}
+
+/* ---------- SRS (SM-2) ---------- */
+function sched(s,g){
+ s=Object.assign({ef:2.5,reps:0,iv:0,lapses:0},s||{});
+ let {ef,reps,iv,lapses}=s;
+ if(g===0){reps=0;iv=0;lapses++;ef=Math.max(1.3,ef-.2)}
+ else if(g===1){iv=reps===0?1:Math.max(iv+1,Math.round(iv*1.2));ef=Math.max(1.3,ef-.15);reps++}
+ else if(g===2){iv=reps===0?1:reps===1?3:Math.max(iv+1,Math.round(iv*ef));reps++}
+ else {iv=reps===0?3:reps===1?5:Math.max(iv+2,Math.round(iv*ef*1.3));ef=ef+.15;reps++}
+ iv=Math.min(iv,365);
+ const due=iv===0?Date.now()+10*60e3:midnight()+iv*DAY;
+ return {ef:Math.round(ef*100)/100,reps,iv,lapses,due,last:Date.now()};
+}
+const ivLabel=iv=>iv===0?'10분':iv<30?iv+'일':iv<365?Math.round(iv/30)+'달':'1년';
+const isDue=id=>{const s=S.srs.get(id);return s&&s.due<=Date.now()};
+const isNew=id=>!S.srs.has(id);
+function deckOrder(id){return S.decks.get(id)?.order??999}
+function deckCards(deck,topic){return [...S.cards.values()].filter(c=>(deck==='all'||c.deck===deck)&&(topic==null||(c.topic||'기타')===topic)).sort((a,b)=>(deckOrder(a.deck)-deckOrder(b.deck))||((a.order||0)-(b.order||0))||(a.id<b.id?-1:1))}
+function topicsOf(deck){const seen=new Map();for(const c of deckCards(deck)){const t=c.topic||'기타';seen.set(t,(seen.get(t)||0)+1)}return [...seen]}
+function allTopics(){return [...new Set([...S.cards.values()].map(c=>c.topic).filter(Boolean))]}
+function counts(deck){
+ const cs=deckCards(deck);let due=0,nw=0,mast=0;
+ for(const c of cs){const s=S.srs.get(c.id);if(!s)nw++;else{if(s.due<=Date.now())due++;if(s.iv>=21)mast++}}
+ return {total:cs.length,due,nw,mast,seen:cs.length-nw};
+}
+
+/* ---------- data ---------- */
+let chain=Promise.resolve();
+function write(fn){chain=chain.then(fn).catch(e=>{console.error(e);toast(e?.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'저장하지 못했어요. 잠시 뒤 다시 해 주세요')});return chain}
+function seedDocs(){try{const j=JSON.parse(document.getElementById('seed').textContent);const o={};for(const [k,v] of Object.entries(j.decks||{}))o['decks/'+k]=v;for(const [k,v] of Object.entries(j.cards||{}))o['cards/'+k]=v;return o}catch(e){return {}}}
+function localDb(seed){
+ const KEY='fc-local-v1';let mem=null;
+ try{mem=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ mem=mem&&mem.docs?mem:{docs:{},gone:[]};
+ for(const [p,d] of Object.entries(seed))if(!(p in mem.docs)&&!mem.gone.includes(p))mem.docs[p]=d;
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};save();
+ const subs=new Set(),fire=()=>subs.forEach(f=>f()),meta={fromCache:false,hasPendingWrites:false};
+ const snapDoc=p=>({id:p.split('/').pop(),exists:p in mem.docs,data:()=>mem.docs[p],metadata:meta});
+ const coll=p=>({path:p,doc:id=>doc(p+'/'+(id||newId('x'))),onSnapshot(n){const f=()=>{const docs=Object.keys(mem.docs).filter(k=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')).map(snapDoc);n({docs,size:docs.length,empty:!docs.length,metadata:meta,docChanges:()=>[]})};subs.add(f);setTimeout(f,0);return()=>subs.delete(f)}});
+ const doc=p=>({path:p,id:p.split('/').pop(),async set(d){mem.docs[p]=JSON.parse(JSON.stringify(d));mem.gone=mem.gone.filter(x=>x!==p);save();setTimeout(fire,0)},async delete(){delete mem.docs[p];if(!mem.gone.includes(p))mem.gone.push(p);save();setTimeout(fire,0)},onSnapshot(n){const f=()=>n(snapDoc(p));subs.add(f);setTimeout(f,0);return()=>subs.delete(f)},collection:c=>coll(p+'/'+c)});
+ return {doc,collection:coll};
+}
+let loadTimer=null;
+async function boot(){
+ loadTimer=setTimeout(()=>{if(!S.ready){S.err='저장소에 아직 연결되지 않았어요. 인터넷 연결을 확인해 주세요.';render()}},16000);
+ let db=null,user=null;
+ if(!window.STANDALONE)try{const r=await Promise.race([Promise.all([window.claude.use('db'),window.claude.use('user')]),new Promise(res=>setTimeout(()=>res(null),12000))]);if(r)[db,user]=r}catch(e){}
+ if(!db){db=localDb(seedDocs());S.local=true;S.uid='local'}
+ S.db=db;
+ if(!S.local){try{S.uid=user?await user.id():null}catch(e){}}
+ const got={d:false,c:false};
+ const done=()=>{if(got.d&&got.c&&!S.ready){S.ready=true;clearTimeout(loadTimer);S.err='';render()}};
+ const fail=()=>{clearTimeout(loadTimer);S.err='카드를 불러오지 못했어요.';S.ready=true;render()};
+ db.collection('decks').onSnapshot(snap=>{S.decks=new Map(snap.docs.map(d=>[d.id,{id:d.id,...d.data()}]));if(!snap.metadata.fromCache)got.d=true;done();soft()},fail);
+ db.collection('cards').onSnapshot(snap=>{S.cards=new Map(snap.docs.map(d=>[d.id,{id:d.id,...d.data()}]));if(!snap.metadata.fromCache)got.c=true;done();soft()},fail);
+ if(S.uid){
+  const pref=db.doc('data/users/'+S.uid+'/profile');
+  pref.onSnapshot(s=>{if(s.exists)S.profile={...s.data()};if(!s.metadata.fromCache||s.exists)S.profileLoaded=true;soft()},()=>{});
+  pref.collection('srs').onSnapshot(snap=>{S.srs=new Map(snap.docs.map(d=>[d.id,{...d.data()}]));soft()},()=>{});
+  pref.collection('hl').onSnapshot(snap=>{S.hl=new Map(snap.docs.map(d=>[d.id,{...d.data()}]));soft()},()=>{});
+ }
+}
+function soft(){if(['home','cards','stats','notes'].includes(S.view))render()}
+function saveSrs(id,s){if(!S.uid)return;S.srs.set(id,s);const ref=S.db.doc('data/users/'+S.uid+'/profile').collection('srs').doc(id);write(()=>ref.set(s))}
+function saveProfile(){if(!S.uid||!S.profileLoaded)return;const p=P();const ref=S.db.doc('data/users/'+S.uid+'/profile');write(()=>ref.set(p))}
+function newId(p){return p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function nextOrder(deck){return Math.max(0,...[...S.cards.values()].filter(x=>x.deck===deck).map(x=>x.order||0))+1}
+
+/* ---------- lesson ---------- */
+function startLesson(deck,mode='daily',topic=null){
+ const cs=deckCards(deck,topic);const p=P();
+ let q=[];
+ if(mode==='practice'){q=shuffle(cs.filter(c=>!isNew(c.id))).slice(0,8);if(q.length<5)q=shuffle(cs).slice(0,8)}
+ else if(mode==='topic'){q=shuffle(cs).slice(0,12)}
+ else{
+  const due=cs.filter(c=>isDue(c.id)).sort((a,b)=>S.srs.get(a.id).due-S.srs.get(b.id).due);
+  q=due.slice(0,10);
+  let n=0;for(const c of cs.filter(c=>isNew(c.id))){if(q.length>=10||n>=p.newPer)break;q.push(c);n++}
+  q=shuffle(q);
+ }
+ if(!q.length){toast('지금 풀 카드가 없어요');return}
+ const sch=mode==='daily'?q.map(c=>c.id):mode==='topic'?q.filter(c=>isNew(c.id)||isDue(c.id)).map(c=>c.id):[];
+ S.lesson={deck,mode,topic,sch,queue:q.map(c=>c.id),i:0,xp:0,right:0,graded:0,retry:[],phase:'ask',sel:null,typed:'',ok:null,order:null,cz:null,start:Date.now()};
+ S.view='lesson';render();window.scrollTo(0,0);
+}
+function cur(){const L=S.lesson;return L&&S.cards.get(L.queue[L.i])}
+function norm(s){return String(s).toLowerCase().replace(/[\s.,·%()~><=≥≤]/g,'')}
+function setupCloze(c){
+ const parts=clozeParts(c.text);const bl=parts.map((p,i)=>p.b!=null?i:-1).filter(i=>i>=0);
+ const hide=bl.length<=4?bl:shuffle(bl).slice(0,4).sort((a,b)=>a-b);
+ const ans=hide.map(i=>parts[i].b);
+ const dis=shuffle((c.distractors||[]).filter(d=>!ans.some(a=>norm(a)===norm(d)))).slice(0,Math.min(3,Math.max(2,5-ans.length)));
+ const tiles=shuffle([...ans,...dis]).map((t,k)=>({k,t}));
+ return {hide,fill:hide.map(()=>null),tiles};
+}
+function checkAnswer(){
+ const L=S.lesson,c=cur();if(!c)return;
+ if(c.type==='mc'){if(L.sel==null)return;L.ok=L.order[L.sel]===c.correct}
+ else if(c.type==='type'){if(!L.typed.trim())return;const a=norm(L.typed);L.ok=(c.answers||[]).some(x=>norm(x)===a)}
+ else if(c.type==='cloze'){const z=L.cz;if(z.fill.some(x=>x==null))return;L.ok=clozeEval(c,z).ok.every(Boolean)}
+ L.phase='check';L.msg=L.ok?pick(CHEER):pick(COMFORT);L.mood=pick(['a','b','c','d','e','f']);sfx(L.ok?'ok':'bad');render();
+}
+function grade(g){
+ const L=S.lesson,c=cur();if(!c)return;
+ const first=L.queue.indexOf(c.id)===L.i;
+ if(first&&L.sch.includes(c.id))saveSrs(c.id,sched(S.srs.get(c.id),g));
+ if(first){L.graded++;if(g>0)L.right++}
+ L.xp+=g===0?0:!first?1:[0,2,3,3][g];
+ if(c.type==='flip')sfx(g===0?'bad':'ok');
+ if(g===0&&first&&!L.retry.includes(c.id)){L.retry.push(c.id);L.queue.push(c.id)}
+ next();
+}
+function next(){
+ const L=S.lesson;L.i++;L.phase='ask';L.sel=null;L.typed='';L.ok=null;L.order=null;L.cz=null;L.cev=null;
+ $('#hlbtn')?.remove();
+ if(L.i>=L.queue.length)finish();else{render();window.scrollTo(0,0)}
+}
+function finish(){
+ const L=S.lesson,p=P(),t=today();
+ const xp=L.xp+5;
+ if(p.lastDay!==t){p.streak=p.lastDay===yday()?(p.streak||0)+1:1;p.lastDay=t}
+ p.xp=(p.xp||0)+xp;p.days={...(p.days||{})};p.days[t]=(p.days[t]||0)+xp;
+ const keys=Object.keys(p.days).sort();while(keys.length>120)delete p.days[keys.shift()];
+ S.profile=p;saveProfile();
+ S.result={xp,acc:L.graded?Math.round(L.right/L.graded*100):100,streak:p.streak,secs:Math.round((Date.now()-L.start)/1000),goalHit:p.days[t]>=p.goal&&p.days[t]-xp<p.goal,topic:L.topic};
+ S.lesson=null;S.view='result';sfx('done');render();window.scrollTo(0,0);
+}
+
+/* ---------- views ---------- */
+function topbar(){
+ const p=P();const st=p.lastDay===today()||p.lastDay===yday()?p.streak||0:0;
+ return `<div class="top"><span class="brand">오늘의 카드</span>
+ <span class="pill" title="연속 학습일">${p.lastDay===today()?I.fire:I.fireOff}<span style="color:${p.lastDay===today()?'var(--org)':'var(--mute)'}">${st}</span></span>
+ <span class="pill" title="총 XP">${I.bolt}<span style="color:#e0a800">${p.xp||0}</span></span></div>`;
+}
+function navbar(){
+ const b=(v,ic,t)=>`<button data-act="go" data-v="${v}" class="${S.view===v?'on':''}" aria-label="${t}">${ic}${t}</button>`;
+ return `<nav class="nav">${b('home',I.home,'학습')}${b('notes',I.pen,'형광펜')}${b('cards',I.cards,'카드')}${b('stats',I.chart,'기록')}</nav>`;
+}
+function vHome(){
+ const p=P(),c=counts('all'),todayXp=(p.days||{})[today()]||0;
+ const nNew=Math.min(c.nw,p.newPer),nDue=Math.min(c.due,10);
+ const msg=!c.total?'아직 카드가 없어요. 카드 탭에서 만들어 볼까요?':c.due?`복습할 카드가 ${c.due}장 기다려요!`:c.nw?'새 카드 배우기 좋은 날이에요!':'오늘 할 일 끝! 주제별 복습도 해 볼까요?';
+ const decks=[...S.decks.values()].sort((a,b)=>(a.order??999)-(b.order??999));
+ return topbar()+`<section class="hero">
+ <div>${cast(c.due||c.nw?'happy':'party')}</div>
+ <div><div class="bubble">${esc(msg)}</div>
+  <div class="goal">${ring(todayXp,p.goal)}<div><div class="jua" style="font-size:20px">일일 목표</div><div class="tag">${todayXp} / ${p.goal} XP</div></div></div>
+  <button class="btn wide" data-act="start" data-deck="all" ${c.due||c.nw?'':'disabled'}>오늘의 레슨</button>
+  <div class="counts">복습 ${nDue}장 · 새 카드 ${nNew}장</div>
+  ${!c.due&&!c.nw&&c.seen?'<button class="btn ghost wide" data-act="practice" data-deck="all">미리 연습하기 (복습 일정은 그대로)</button>':''}
+ </div></section>
+ ${window.STANDALONE?'':S.local?'<div class="note">로그인 없이 쓰는 중이에요. 기록과 새로 만든 카드는 이 기기의 이 브라우저에만 저장돼요. Claude에 로그인해서 열면 계정에 저장된 기록이 보여요.</div>':S.uid?'':'<div class="note">이 보기에서는 진행 기록이 저장되지 않아요. Claude에 로그인한 상태로 열어 주세요.</div>'}
+ <h2 class="sec">덱과 주제별 복습</h2>
+ ${decks.map(deckRow).join('')||'<p class="empty">덱이 없어요</p>'}
+ <p class="tag">주제 버튼을 누르면 그 주제 카드만 모아 복습해요. 아직 때가 안 된 카드는 복습 일정이 바뀌지 않아요.</p>`+navbar();
+}
+function deckRow(d){
+ const c=counts(d.id),col=COLORS[d.color]||COLORS.pink,pct=c.total?Math.round(c.mast/c.total*100):0;
+ const tps=topicsOf(d.id);
+ return `<div class="deck"><div class="tile" style="background:${col}">${esc((d.name||'?').slice(0,1))}</div>
+ <div><h3>${esc(d.name)}</h3><p>${esc(d.desc||'')}</p><div class="bar"><i style="width:${Math.max(pct,c.seen?4:0)}%"></i></div>
+ <div class="tag" style="margin-top:4px">${c.total}장 · 복습 ${c.due} · 새 카드 ${c.nw} · 익힘 ${c.mast}</div></div>
+ <button class="btn o" data-act="start" data-deck="${esc(d.id)}" ${c.due||c.nw?'':'disabled'} aria-label="${esc(d.name)} 오늘 학습">학습</button>
+ ${tps.length?`<div class="topics"><span class="lab">주제</span>${tps.map(([t,n])=>`<button class="tchip" data-act="topic" data-deck="${esc(d.id)}" data-t="${esc(t)}">${esc(t)}<small>${n}</small></button>`).join('')}</div>`:''}</div>`;
+}
+function hlBox(c,f,cls,lab){return `<div class="${cls}">${lab?`<div class="lab">${lab}</div>`:''}<div data-hl="${f}" data-c="${esc(c.id)}">${hlHtml(c,f)}</div></div>`}
+function vLesson(){
+ const L=S.lesson,c=cur();
+ const pct=Math.round(L.i/L.queue.length*100);
+ const chk=L.phase==='check';
+ let body='',foot='';
+ if(L.queue.indexOf(c.id)!==L.i)body+='<div class="tag" style="color:var(--org)">다시 풀어보기</div>';
+ if(L.mode==='topic'&&L.i===0)body+=`<div class="tag">주제 복습 · ${esc(L.topic)}</div>`;
+ body+=`<div class="qkind">${KIND[c.type]||''}</div><div class="q" ${chk?`data-hl="q" data-c="${esc(c.id)}"`:''}>${chk?hlHtml(c,'q'):rich(c.q)}</div>`;
+ if(c.type==='flip'){
+  if(!chk){body+=`<div class="fc pop"><div class="lab">떠올려 보고 정답을 확인해요</div><span style="color:var(--mute)">머릿속으로 답해 보세요</span></div>`;foot=`<button class="btn wide" data-act="reveal">정답 보기</button>`}
+  else{
+   body+=hlBox(c,'a','fc pop','정답');
+   if(c.mn)body+=hlBox(c,'mn','expl mn','외우는 팁');
+   const s=S.srs.get(c.id),first=L.queue.indexOf(c.id)===L.i&&L.sch.includes(c.id);
+   const lab=g=>first?`<small>${ivLabel(sched(s,g).iv)}</small>`:'';
+   foot=`<div class="tag" style="margin-bottom:8px">얼마나 잘 기억했나요?</div><div class="grades">
+   <button class="btn r" data-act="grade" data-g="0">다시${lab(0)}</button>
+   <button class="btn o" data-act="grade" data-g="1">어려움${lab(1)}</button>
+   <button class="btn g" data-act="grade" data-g="2">알맞음${lab(2)}</button>
+   <button class="btn" data-act="grade" data-g="3">쉬움${lab(3)}</button></div>`;
+  }
+ }else if(c.type==='mc'){
+  if(!L.order)L.order=shuffle((c.choices||[]).map((_,i)=>i));
+  body+=`<div class="opts">${L.order.map((ci,k)=>{
+   let cl='opt';if(chk){if(ci===c.correct)cl+=' ok';else if(k===L.sel)cl+=' no'}else if(k===L.sel)cl+=' sel';
+   return `<button class="${cl}" data-act="sel" data-k="${k}" ${chk?'disabled':''}><b>${k+1}</b><span>${rich(c.choices[ci])}</span></button>`}).join('')}</div>`;
+ }else if(c.type==='cloze'){
+  if(!L.cz)L.cz=setupCloze(c);
+  const z=L.cz,parts=clozeParts(c.text);
+  let h='';parts.forEach((p,pi)=>{
+   if(p.s!=null){h+=rich(p.s);return}
+   const j=z.hide.indexOf(pi);
+   if(j<0){h+=`<span class="given">${esc(p.b)}</span>`;return}
+   const ti=z.fill[j];const tt=ti==null?'':z.tiles[ti].t;
+   if(chk){const ev=L.cev||(L.cev=clozeEval(c,z));const ok=ev.ok[j];h+=`<span class="slot f ${ok?'ok':'no'}">${esc(tt)}${ok?'':`<span class="fix">${esc(ev.fix[j])}</span>`}</span>`}
+   else h+=`<button class="slot ${ti==null?'':'f'}" data-act="unslot" data-j="${j}" aria-label="빈칸 ${j+1}">${esc(tt)}</button>`;
+  });
+  body+=`<div class="cloze pop">${h}</div>`;
+  if(!chk)body+=`<div class="bank">${z.tiles.map((t,i)=>`<button class="tile2 ${z.fill.includes(i)?'used':''}" data-act="tile" data-i="${i}" ${z.fill.includes(i)?'disabled':''}>${esc(t.t)}</button>`).join('')}</div>`;
+  else body+=hlBox(c,'t','expl','완성된 정리');
+ }else{
+  body+=`<input id="ans" autocomplete="off" placeholder="답을 입력해요" value="${esc(L.typed)}" ${chk?'disabled':''}>`;
+ }
+ if(c.type!=='flip'){
+  if(!chk){
+   const ready=c.type==='mc'?L.sel!=null:c.type==='cloze'?!L.cz.fill.some(x=>x==null):!!L.typed.trim();
+   foot=`<button class="btn g wide" data-act="check" ${ready?'':'disabled'} id="chk">확인</button>`;
+  }else{
+   if(!L.ok&&c.type==='mc')body+=`<div class="expl"><div class="lab">정답</div>${rich(c.choices[c.correct])}</div>`;
+   if(!L.ok&&c.type==='type')body+=`<div class="expl"><div class="lab">정답</div>${rich((c.answers||[])[0])}</div>`;
+   if(c.a)body+=hlBox(c,'a','expl','해설');
+   if(c.mn)body+=hlBox(c,'mn','expl mn','외우는 팁');
+   body+='<p class="tag" style="margin-top:10px">글자를 드래그하면 형광펜으로 칠할 수 있어요. 칠한 곳을 누르면 지워져요.</p>';
+   foot=`<div class="fbrow">${chara(L.mood||'a',L.ok?'party':'sad')}<div class="fb">${esc(L.msg)}</div></div>
+   <div class="row" style="margin:0">${!L.ok&&c.type==='type'?'<button class="btn o" data-act="grade" data-g="2">사실 맞았어요</button>':''}
+   <button class="btn ${L.ok?'g':'r'}" style="flex:1" data-act="grade" data-g="${L.ok?2:0}">계속</button></div>`;
+  }
+ }else if(chk){body+='<p class="tag" style="margin-top:10px">글자를 드래그하면 형광펜으로 칠할 수 있어요. 칠한 곳을 누르면 지워져요.</p>'}
+ const fcl=chk&&c.type!=='flip'?(L.ok?'good':'bad'):'';
+ return `<div class="lt"><button class="x" data-act="quit" aria-label="레슨 그만하기">✕</button><div class="bar"><i style="width:${pct}%"></i></div><button class="add" data-act="quickAdd" aria-label="카드 추가">+ 카드</button><span class="pill">${I.bolt}${L.xp}</span></div>
+ <div class="pop" style="padding-bottom:240px">${body}</div><div class="foot ${fcl}"><div class="in">${foot}</div></div>`;
+}
+function vResult(){
+ const r=S.result||{xp:0,acc:0,streak:0,secs:0};
+ const m=Math.floor(r.secs/60),s=r.secs%60;
+ return `<div class="res pop">${cast('party')}
+ <h1>${r.topic?'주제 복습 완료!':'레슨 완료!'}</h1>
+ <div class="stats"><div class="st"><span>획득 XP</span><b>${r.xp}</b></div><div class="st b"><span>정답률</span><b>${r.acc}%</b></div><div class="st o"><span>연속 학습</span><b>${r.streak}일</b></div></div>
+ ${r.goalHit?'<p class="jua" style="font-size:22px;color:var(--grn)">오늘 목표 달성! 수고했어요, 공주님</p>':''}
+ <p class="tag">걸린 시간 ${m}분 ${s}초</p>
+ <button class="btn g wide" data-act="go" data-v="home">계속</button></div>`;
+}
+function vCards(){
+ const decks=[...S.decks.values()].sort((a,b)=>(a.order??999)-(b.order??999));
+ if(S.deckSel!=='all'&&!S.decks.has(S.deckSel))S.deckSel='all';
+ const cs=deckCards(S.deckSel);const d=S.decks.get(S.deckSel);
+ return topbar()+`<h2 class="sec" style="margin-top:6px">카드 관리</h2>
+ <div class="chips"><button class="chip ${S.deckSel==='all'?'on':''}" data-act="dsel" data-d="all">전체</button>
+ ${decks.map(x=>`<button class="chip ${S.deckSel===x.id?'on':''}" data-act="dsel" data-d="${esc(x.id)}">${esc(x.name)}</button>`).join('')}
+ <button class="chip" data-act="deckNew">+ 새 덱</button></div>
+ <div class="row"><button class="btn g" data-act="cardNew" ${decks.length?'':'disabled'}>+ 새 카드</button>
+ ${d?`<button class="btn o" data-act="deckEdit">덱 수정</button>`:''}<span class="tag" style="margin-left:auto">${cs.length}장</span></div>
+ <div class="list">${cs.map(c=>{const s=S.srs.get(c.id);
+  const due=!s?'새 카드':s.due<=Date.now()?'오늘':Math.ceil((s.due-midnight())/DAY)+'일 뒤';
+  return `<button class="item" data-act="cardEdit" data-id="${esc(c.id)}"><span class="badge ${esc(c.type)}">${KIND[c.type]||'?'}</span><span><span class="ttl">${esc(c.topic||'')}</span><span class="t">${esc(c.q)}</span></span><span class="due">${due}</span></button>`}).join('')||'<p class="empty">카드가 없어요</p>'}</div>`+navbar();
+}
+function topicList(){return `<datalist id="topics">${allTopics().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`}
+function vEdit(){
+ const D=S.draft;if(!D)return '';
+ const decks=[...S.decks.values()].sort((a,b)=>(a.order??999)-(b.order??999));
+ let fields='';
+ if(D.type==='flip')fields=`<label for="f-a">뒷면 (정답)</label><textarea id="f-a" data-f="a">${esc(D.a)}</textarea>`;
+ else if(D.type==='mc'){
+  fields=`<label>보기 (정답에 표시)</label>${D.choices.map((ch,i)=>`<div class="ch"><input type="radio" name="cor" data-act="cor" data-i="${i}" ${D.correct===i?'checked':''} aria-label="${i+1}번을 정답으로"><input data-ch="${i}" value="${esc(ch)}" placeholder="보기 ${i+1}"><button class="iconbtn" data-act="chDel" data-i="${i}" aria-label="보기 지우기" ${D.choices.length<=2?'disabled':''}>×</button></div>`).join('')}
+  ${D.choices.length<6?'<button class="btn o" data-act="chAdd">+ 보기 추가</button>':''}
+  <label for="f-a">해설 (선택)</label><textarea id="f-a" data-f="a">${esc(D.a)}</textarea>`;
+ }else if(D.type==='cloze')fields=`<label for="f-text">본문 (빈칸은 {{ }}로 감싸요)</label><textarea id="f-text" data-f="text" style="min-height:140px">${esc(D.text)}</textarea>
+  <div class="hint">예: Uosm > {{100}} 이면 ADH가 작용 중. 순서가 상관없는 나열 항목은 {{UK#1}}, {{UCr#1}}처럼 같은 번호를 붙이면 순서가 달라도 정답이에요. 빈칸이 4개보다 많으면 매번 4개만 골라 물어봐요.</div>
+  <label for="f-dis">헷갈리게 할 오답 단어 (| 로 나눠요, 선택)</label><input id="f-dis" data-f="distractors" value="${esc(D.distractors)}">
+  <label for="f-a">해설 (선택)</label><textarea id="f-a" data-f="a">${esc(D.a)}</textarea>`;
+ else fields=`<label for="f-ans">정답 (여러 개면 | 로 나눠요)</label><input id="f-ans" data-f="answers" value="${esc(D.answers)}"><div class="hint">띄어쓰기·대소문자·기호는 무시하고 채점해요</div>
+  <label for="f-a">해설 (선택)</label><textarea id="f-a" data-f="a">${esc(D.a)}</textarea>`;
+ return `<div class="top"><button class="btn ghost" data-act="go" data-v="cards">← 목록</button><span class="brand" style="text-align:end">${D.id?'카드 수정':'새 카드'}</span></div>
+ <label for="f-deck">덱</label><select id="f-deck" data-f="deck">${decks.map(x=>`<option value="${esc(x.id)}" ${x.id===D.deck?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+ <label for="f-topic">주제</label><input id="f-topic" data-f="topic" list="topics" value="${esc(D.topic)}" placeholder="예: SIADH 진단">${topicList()}
+ <label>종류</label><div class="chips">${['cloze','mc','type','flip'].map(t=>`<button class="chip ${D.type===t?'on':''}" data-act="dtype" data-t="${t}">${KIND[t]}</button>`).join('')}</div>
+ <label for="f-q">${D.type==='flip'?'앞면 (질문)':'문제'}</label><textarea id="f-q" data-f="q">${esc(D.q)}</textarea>
+ ${fields}<label for="f-mn">외우는 팁 (선택)</label><textarea id="f-mn" data-f="mn" style="min-height:60px">${esc(D.mn||'')}</textarea>
+ <div class="hint">**굵게** 처럼 쓰면 굵은 글씨가 돼요. 줄바꿈도 그대로 보여요.</div>
+ <div class="row" style="margin-top:22px"><button class="btn g" data-act="cardSave" style="flex:1">저장</button>
+ ${D.id?'<button class="btn r" data-act="cardDel">삭제</button>':''}</div>
+ ${D.id&&S.srs.has(D.id)?'<button class="btn ghost" data-act="cardReset">학습 기록 초기화</button>':''}
+ ${D.id&&S.hl.has(D.id)?'<button class="btn ghost" data-act="hlReset">형광펜 모두 지우기</button>':''}`;
+}
+function vStats(){
+ const p=P(),c=counts('all');
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+ const vals=days.map(d=>(p.days||{})[dkey(d)]||0),mx=Math.max(p.goal,...vals);
+ const wd='일월화수목금토';
+ const decks=[...S.decks.values()].sort((a,b)=>(a.order??999)-(b.order??999));
+ return topbar()+`<h2 class="sec" style="margin-top:6px">기록</h2>
+ <div class="box"><div class="jua" style="font-size:19px">이번 주 XP</div>
+ <div class="week">${days.map((d,i)=>`<div class="wk ${i===6?'today':''}"><span>${vals[i]||''}</span><i style="height:${Math.round(vals[i]/mx*100)}%"></i><span>${wd[d.getDay()]}</span></div>`).join('')}</div></div>
+ <div class="kpis"><div class="kpi"><b style="color:var(--org)">${p.lastDay===today()||p.lastDay===yday()?p.streak||0:0}일</b><span>연속 학습</span></div>
+ <div class="kpi"><b style="color:#e0a800">${p.xp||0}</b><span>총 XP</span></div>
+ <div class="kpi"><b style="color:var(--grn)">${c.mast}</b><span>익힌 카드 (간격 21일 이상)</span></div>
+ <div class="kpi"><b style="color:var(--sky)">${c.seen-c.mast}</b><span>배우는 중 · 새 카드 ${c.nw}</span></div></div>
+ <h2 class="sec">설정</h2>
+ <div class="box"><label for="s-goal" style="margin-top:0">일일 목표</label><select id="s-goal" data-act="setGoal">${[10,20,30,50,80].map(v=>`<option value="${v}" ${p.goal===v?'selected':''}>${v} XP</option>`).join('')}</select>
+ <label for="s-new">레슨당 새 카드</label><select id="s-new" data-act="setNew">${[3,5,7,10].map(v=>`<option value="${v}" ${p.newPer===v?'selected':''}>${v}장</option>`).join('')}</select>
+ <label class="switch" for="s-snd">효과음<input type="checkbox" id="s-snd" data-act="setSound" ${p.sound?'checked':''}></label></div>
+ <h2 class="sec">기록 옮기기</h2>
+ <div class="box"><div class="hint" style="margin-top:0">다른 기기나 다른 주소로 옮길 때 써요. 연속 학습·XP·복습 일정·형광펜·카드가 모두 담겨요.</div>
+ <div class="row"><button class="btn" data-act="bkCopy">백업 코드 복사</button><button class="btn o" data-act="bkLoad">백업 코드 붙여넣기</button></div>
+ ${S.bkText?`<textarea readonly id="bk-out" style="min-height:90px;font-size:12px">${esc(S.bkText)}</textarea><div class="hint">자동 복사가 안 되면 위 글을 길게 눌러 전체 복사해 주세요.</div>`:''}</div>
+ <h2 class="sec">Anki로 내보내기</h2>
+ <div class="box"><label for="x-deck" style="margin-top:0">덱</label><select id="x-deck"><option value="all">전체</option>${decks.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>
+ <div class="hint">탭으로 구분된 텍스트 파일이에요. Anki에서 파일 → 가져오기로 열면 돼요. 빈칸 카드는 Anki의 빈칸(Cloze) 문법으로 바뀌어요.</div>
+ <div class="row"><button class="btn" data-act="export">파일로 저장</button><button class="btn o" data-act="exportCopy">복사하기</button></div>
+ ${S.exportText?`<textarea readonly style="min-height:120px;font-size:13px">${esc(S.exportText)}</textarea>`:''}</div>`+navbar();
+}
+function vNotes(){
+ const f=S.hlFilter??-1;const FL={q:'문제',a:'해설',t:'정리',mn:'외우는 팁'};
+ const rows=[];
+ for(const c of deckCards('all')){const d=S.hl.get(c.id);if(!d)continue;const items=[];
+  for(const k of ['q','t','a','mn'])((d[k]||[]).map(hlItem)).forEach((h,i)=>{if(f<0||h.c===f)items.push({k,i,...h})});
+  if(items.length)rows.push({c,items})}
+ const n=rows.reduce((s,r)=>s+r.items.length,0);
+ return topbar()+`<h2 class="sec" style="margin-top:6px">형광펜 모아보기</h2>
+ <div class="chips"><button class="chip ${f<0?'on':''}" data-act="hlf" data-k="-1">전체</button>${HLC.map((h,k)=>`<button class="chip ${f===k?'on':''}" data-act="hlf" data-k="${k}"><span class="dot" style="background:${h.d}"></span>${h.n}</button>`).join('')}</div>
+ <p class="tag">${n}개 · 칠한 글을 누르면 지워져요</p>
+ ${rows.map(({c,items})=>`<div class="box note-card"><div class="ttl">${esc(S.decks.get(c.deck)?.name||'')}${c.topic?' · '+esc(c.topic):''}</div><div class="nq">${esc(c.q)}</div>
+  ${items.map(it=>`<div class="nh"><span class="nk">${FL[it.k]}</span><mark style="background:${(HLC[it.c]||HLC[0]).c}" data-act="unhl" data-c="${esc(c.id)}" data-f="${it.k}" data-i="${it.i}">${esc(it.t)}</mark></div>`).join('')}
+  <button class="btn ghost" data-act="topic" data-deck="${esc(c.deck)}" data-t="${esc(c.topic||'기타')}" style="padding:0;min-height:36px">이 주제 복습하기 →</button></div>`).join('')||`<div class="empty">${chara('x','idle')}<p>아직 칠한 곳이 없어요. 문제를 풀고 해설을 드래그해서 칠해 보세요.</p></div>`}`+navbar();
+}
+function render(){
+ const app=$('#app');
+ if(!S.ready&&!S.err){app.innerHTML=topbar()+'<p class="empty">카드를 불러오는 중이에요…</p>';return}
+ if(S.err&&!S.cards.size){app.innerHTML=topbar()+`<div class="empty">${chara('a','sad')}<p>${esc(S.err)}</p></div>`;return}
+ if(S.view==='lesson'){const L=S.lesson;if(!L){S.view='home'}else{while(L.i<L.queue.length&&!cur())L.i++;if(L.i>=L.queue.length){finish();return}}}
+ const v={home:vHome,lesson:vLesson,result:vResult,cards:vCards,edit:vEdit,stats:vStats,notes:vNotes}[S.view]||vHome;
+ app.innerHTML=v();
+ if(S.view==='lesson'){const a=$('#ans');if(a&&S.lesson.phase==='ask'&&!S.modal){a.focus();a.setSelectionRange(a.value.length,a.value.length)}}
+ renderModal();
+}
+function renderModal(){
+ const m=S.modal,l=$('#layer');
+ if(!m){l.innerHTML='';return}
+ if(l.dataset.k===m.k&&l.innerHTML)return;
+ l.dataset.k=m.k=m.k||String(Math.random());
+ l.innerHTML=`<div class="modal" data-act="mClose"><div class="box" role="dialog" aria-modal="true" style="max-height:90vh;overflow:auto">
+ <h3 style="font-size:21px;margin-bottom:10px">${esc(m.title)}</h3>${m.body||''}
+ <div class="row" style="margin-top:16px"><button class="btn ${m.danger?'r':'g'}" data-act="mOk" style="flex:1">${esc(m.ok||'확인')}</button><button class="btn o" data-act="mCancel">취소</button></div></div></div>`;
+ const f=l.querySelector('input,textarea');if(f)f.focus();
+}
+let toastT;
+function toast(t){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),2600)}
+
+/* ---------- cards & decks ---------- */
+function openDraft(c){
+ const d=c?{...c,choices:[...(c.choices||['','','',''])],answers:(c.answers||[]).join(' | '),distractors:(c.distractors||[]).join(' | '),text:c.text||'',topic:c.topic||''}
+  :{id:null,deck:S.deckSel!=='all'?S.deckSel:[...S.decks.keys()][0],type:'cloze',topic:'',q:'',a:'',text:'',distractors:'',choices:['','','',''],correct:0,answers:''};
+ if(d.correct==null)d.correct=0;
+ S.draft=d;S.view='edit';render();window.scrollTo(0,0);
+}
+function buildCard(D){
+ const q=(D.q||'').trim();
+ if(!q)return '문제를 적어 주세요';
+ if(!D.deck)return '덱을 골라 주세요';
+ const base={deck:D.deck,type:D.type,topic:(D.topic||'').trim(),q,a:(D.a||'').trim(),order:D.order??nextOrder(D.deck)};if((D.mn||'').trim())base.mn=D.mn.trim();
+ if(D.type==='mc'){
+  const keep=D.choices.map((x,i)=>[x.trim(),i]).filter(([x])=>x);
+  if(keep.length<2)return '보기를 2개 이상 적어 주세요';
+  const ci=keep.findIndex(([,i])=>i===D.correct);if(ci<0)return '정답 보기를 표시해 주세요';
+  base.choices=keep.map(([x])=>x);base.correct=ci;
+ }else if(D.type==='type'){
+  const ans=String(D.answers||'').split('|').map(x=>x.trim()).filter(Boolean);if(!ans.length)return '정답을 적어 주세요';base.answers=ans;
+ }else if(D.type==='cloze'){
+  const t=(D.text||'').trim();if(!clozeParts(t).some(p=>p.b))return '본문에 {{ }}로 빈칸을 하나 이상 만들어 주세요';
+  base.text=t;base.distractors=String(D.distractors||'').split('|').map(x=>x.trim()).filter(Boolean);
+ }else if(!base.a)return '뒷면을 적어 주세요';
+ return base;
+}
+function storeCard(id,base){S.cards.set(id,{id,...base});const ref=S.db.collection('cards').doc(id);write(()=>ref.set(base))}
+function saveDraft(){
+ const b=buildCard(S.draft);if(typeof b==='string'){toast(b);return}
+ storeCard(S.draft.id||newId('c'),b);
+ toast('저장했어요');S.draft=null;S.view='cards';render();
+}
+function quickAdd(){
+ const c=cur();const decks=[...S.decks.values()].sort((a,b)=>(a.order??999)-(b.order??999));
+ S.modal={title:'카드 추가',ok:'추가',body:`<p class="tag" style="margin:0">지금 레슨은 그대로 이어져요. 객관식은 카드 탭에서 만들 수 있어요.</p>
+ <label for="m-type">종류</label><select id="m-type"><option value="cloze">빈칸 채우기</option><option value="type">단답형</option><option value="flip">뒤집기</option></select>
+ <label for="m-deck">덱</label><select id="m-deck">${decks.map(x=>`<option value="${esc(x.id)}" ${c&&x.id===c.deck?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+ <label for="m-topic">주제</label><input id="m-topic" list="topics" value="${esc(c?.topic||'')}">${topicList()}
+ <label for="m-q">문제</label><textarea id="m-q"></textarea>
+ <label for="m-body">정답</label><textarea id="m-body"></textarea><div class="hint">빈칸 채우기는 정답 칸에 본문을 쓰고 {{ }}로 빈칸을 감싸요. 단답형은 정답 여러 개를 | 로 나눠요.</div>
+ <label for="m-a">해설 (선택)</label><textarea id="m-a"></textarea>`,
+ run:()=>{
+  const type=$('#m-type').value,body=$('#m-body').value;
+  const D={type,deck:$('#m-deck').value,topic:$('#m-topic').value,q:$('#m-q').value,a:type==='flip'?body:$('#m-a').value,text:type==='cloze'?body:'',answers:type==='type'?body:'',distractors:''};
+  if(type==='flip'&&$('#m-a').value.trim())D.a=body.trim()+'\n\n'+$('#m-a').value.trim();
+  const b=buildCard(D);if(typeof b==='string'){toast(b);return false}
+  storeCard(newId('c'),b);toast('카드를 추가했어요. 다음 레슨부터 나와요');
+ }};
+ renderModal();
+}
+function colorSel(cur){return Object.keys(COLORS).map(k=>`<option value="${k}" ${cur===k?'selected':''}>${CNAME[k]}</option>`).join('')}
+function act(e){
+ const t=e.target.closest('[data-act]');if(!t)return;
+ const a=t.dataset.act;
+ if(a==='mClose'&&e.target!==t)return;
+ const L=S.lesson;
+ switch(a){
+  case 'go':S.view=t.dataset.v;S.result=null;S.draft=null;S.exportText='';render();window.scrollTo(0,0);break;
+  case 'start':startLesson(t.dataset.deck);break;
+  case 'practice':startLesson(t.dataset.deck,'practice');break;
+  case 'topic':startLesson(t.dataset.deck,'topic',t.dataset.t);break;
+  case 'quit':S.modal={title:'레슨을 그만할까요?',body:'<p>지금까지 푼 카드의 복습 일정은 저장됐어요. XP는 레슨을 끝까지 해야 쌓여요.</p>',ok:'그만하기',danger:true,run:()=>{S.lesson=null;S.view='home';render()}};renderModal();break;
+  case 'quickAdd':quickAdd();break;
+  case 'reveal':L.phase='check';sfx('tap');render();break;
+  case 'sel':if(L.phase==='ask'){L.sel=+t.dataset.k;sfx('tap');render()}break;
+  case 'tile':{const z=L.cz;const j=z.fill.indexOf(null);if(j>=0){z.fill[j]=+t.dataset.i;sfx('tap');render()}break}
+  case 'unslot':{const z=L.cz;z.fill[+t.dataset.j]=null;sfx('tap');render();break}
+  case 'check':checkAnswer();break;
+  case 'grade':grade(+t.dataset.g);break;
+  case 'hlf':S.hlFilter=+t.dataset.k;render();break;
+  case 'unhl':if(window.getSelection()?.isCollapsed!==false)rmHl(t);break;
+  case 'dsel':S.deckSel=t.dataset.d;render();break;
+  case 'cardNew':openDraft(null);break;
+  case 'cardEdit':openDraft(S.cards.get(t.dataset.id));break;
+  case 'dtype':S.draft.type=t.dataset.t;render();break;
+  case 'cor':S.draft.correct=+t.dataset.i;break;
+  case 'chAdd':S.draft.choices.push('');render();break;
+  case 'chDel':{const i=+t.dataset.i,D=S.draft;D.choices.splice(i,1);if(D.correct===i)D.correct=0;else if(D.correct>i)D.correct--;render();break}
+  case 'cardSave':saveDraft();break;
+  case 'cardDel':S.modal={title:'이 카드를 지울까요?',body:'<p>지우면 되돌릴 수 없어요.</p>',ok:'지우기',danger:true,run:()=>{const id=S.draft.id;S.cards.delete(id);write(()=>S.db.collection('cards').doc(id).delete());if(S.uid&&S.srs.has(id)){S.srs.delete(id);write(()=>S.db.doc('data/users/'+S.uid+'/profile').collection('srs').doc(id).delete())}S.draft=null;S.view='cards';render();toast('지웠어요')}};renderModal();break;
+  case 'cardReset':{const id=S.draft.id;S.srs.delete(id);if(S.uid)write(()=>S.db.doc('data/users/'+S.uid+'/profile').collection('srs').doc(id).delete());toast('새 카드로 돌렸어요');render();break}
+  case 'hlReset':{const id=S.draft.id;S.hl.delete(id);if(S.uid)write(()=>S.db.doc('data/users/'+S.uid+'/profile').collection('hl').doc(id).delete());toast('형광펜을 지웠어요');render();break}
+  case 'deckNew':S.modal={title:'새 덱',body:`<label for="m-name">이름</label><input id="m-name" maxlength="30"><label for="m-desc">설명 (선택)</label><input id="m-desc" maxlength="80"><label for="m-col">색</label><select id="m-col">${colorSel('pink')}</select>`,ok:'만들기',run:()=>{
+    const name=$('#m-name').value.trim();if(!name){toast('이름을 적어 주세요');return false}
+    const id=newId('d');const doc={name,desc:$('#m-desc').value.trim(),color:$('#m-col').value,order:Math.max(0,...[...S.decks.values()].map(x=>x.order||0))+1};
+    S.decks.set(id,{id,...doc});write(()=>S.db.collection('decks').doc(id).set(doc));S.deckSel=id;render()}};renderModal();break;
+  case 'deckEdit':{const d=S.decks.get(S.deckSel);if(!d)break;const n=deckCards(d.id).length;
+   S.modal={title:'덱 수정',body:`<label for="m-name">이름</label><input id="m-name" maxlength="30" value="${esc(d.name)}"><label for="m-desc">설명</label><input id="m-desc" maxlength="80" value="${esc(d.desc||'')}"><label for="m-col">색</label><select id="m-col">${colorSel(d.color)}</select>
+   <button class="btn ghost" data-act="deckDel" style="color:var(--red);margin-top:10px">덱과 카드 ${n}장 지우기</button>`,ok:'저장',run:()=>{
+    const name=$('#m-name').value.trim();if(!name){toast('이름을 적어 주세요');return false}
+    const doc={name,desc:$('#m-desc').value.trim(),color:$('#m-col').value,order:d.order??1};S.decks.set(d.id,{id:d.id,...doc});write(()=>S.db.collection('decks').doc(d.id).set(doc));render()}};renderModal();break}
+  case 'deckDel':{const d=S.decks.get(S.deckSel);if(!d)break;const ids=deckCards(d.id).map(c=>c.id);
+   S.modal={title:`'${d.name}' 덱을 지울까요?`,body:`<p>카드 ${ids.length}장도 함께 지워져요. 되돌릴 수 없어요.</p>`,ok:'모두 지우기',danger:true,run:()=>{
+    for(const id of ids){S.cards.delete(id);write(()=>S.db.collection('cards').doc(id).delete())}
+    S.decks.delete(d.id);write(()=>S.db.collection('decks').doc(d.id).delete());S.deckSel='all';render();toast('덱을 지웠어요')}};renderModal();break}
+  case 'mOk':{const m=S.modal;const r=m.run();if(r!==false){if(S.modal===m)S.modal=null;renderModal()}break}
+  case 'mCancel':case 'mClose':S.modal=null;renderModal();break;
+  case 'export':exportAnki(false);break;
+  case 'exportCopy':exportAnki(true);break;
+  case 'bkCopy':bkCopy();break;
+  case 'bkLoad':bkLoad();break;
+ }
+}
+function ankiText(deck){
+ const clean=s=>esc(s).replace(/\t/g,' ').replace(/\r?\n/g,'<br>');
+ const rows=deckCards(deck).map(c=>{
+  let f=clean(c.q),b='';
+  if(c.type==='mc'){f+='<br><br>'+(c.choices||[]).map((x,i)=>(i+1)+'. '+clean(x)).join('<br>');b='<b>'+(c.correct+1)+'. '+clean(c.choices[c.correct])+'</b>'+(c.a?'<br><br>'+clean(c.a):'')}
+  else if(c.type==='type'){b='<b>'+clean((c.answers||[]).join(' / '))+'</b>'+(c.a?'<br><br>'+clean(c.a):'')}
+  else if(c.type==='cloze'){let k=0;f+='<br><br>'+clean(String(c.text||'').replace(CLZ,(m,x)=>'\u0001'+(++k)+'\u0002'+x.split('#')[0]+'\u0003')).replace(/\u0001(\d+)\u0002(.*?)\u0003/g,'{{c$1::$2}}');b=c.a?clean(c.a):''}
+  else b=clean(c.a);
+  if(c.mn)b+=(b?'<br><br>':'')+'<i>외우는 팁: '+clean(c.mn)+'</i>';
+  const tag=[(S.decks.get(c.deck)?.name||'기타'),c.topic].filter(Boolean).map(x=>x.replace(/\s+/g,'_')).join(' ');
+  return [f,b,tag].join('\t');
+ });
+ return '#separator:tab\n#html:true\n#tags column:3\n'+rows.join('\n')+'\n';
+}
+function backupCode(){
+ const strip=m=>Object.fromEntries([...m].map(([k,v])=>{const {id,...r}=v;return [k,r]}));
+ const o={v:1,at:Date.now(),profile:P(),srs:Object.fromEntries(S.srs),hl:Object.fromEntries(S.hl),cards:strip(S.cards),decks:strip(S.decks)};
+ return 'FC1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+}
+async function bkCopy(){const t=backupCode();try{await navigator.clipboard.writeText(t);S.bkText='';toast('백업 코드를 복사했어요. 새 주소의 기록 탭에 붙여 넣으면 돼요');render()}catch(e){S.bkText=t;render();toast('아래 코드를 직접 복사해 주세요')}}
+function bkLoad(){
+ S.modal={title:'백업 코드 붙여넣기',body:'<p class="tag" style="margin:0">지금 이 기기의 기록이 백업 내용으로 바뀌어요.</p><label for="m-bk">백업 코드</label><textarea id="m-bk" style="min-height:120px;font-size:12px"></textarea>',ok:'불러오기',run:()=>{
+  let o;try{const t=$('#m-bk').value.trim().replace(/^FC1:/,'');o=JSON.parse(decodeURIComponent(escape(atob(t))))}catch(e){toast('코드를 읽지 못했어요. 처음부터 끝까지 다 복사됐는지 확인해 주세요');return false}
+  if(!o||o.v!==1){toast('이 앱의 백업 코드가 아니에요');return false}
+  if(!S.uid){toast('기록을 저장할 수 없는 상태예요');return false}
+  const pref=S.db.doc('data/users/'+S.uid+'/profile');
+  const safe=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+  for(const [k,v] of Object.entries(safe(o.decks))){S.decks.set(k,{id:k,...v});write(()=>S.db.collection('decks').doc(k).set(v))}
+  for(const [k,v] of Object.entries(safe(o.cards))){S.cards.set(k,{id:k,...v});write(()=>S.db.collection('cards').doc(k).set(v))}
+  for(const [k,v] of Object.entries(safe(o.srs))){S.srs.set(k,v);write(()=>pref.collection('srs').doc(k).set(v))}
+  for(const [k,v] of Object.entries(safe(o.hl))){S.hl.set(k,v);write(()=>pref.collection('hl').doc(k).set(v))}
+  if(o.profile){S.profile={...o.profile};S.profileLoaded=true;const p=S.profile;write(()=>pref.set(p))}
+  toast('기록을 불러왔어요');render();
+ }};renderModal();
+}
+async function exportAnki(copy){
+ const deck=$('#x-deck').value;const txt=ankiText(deck);
+ if(copy){try{await navigator.clipboard.writeText(txt);toast('복사했어요. 메모장에 붙여 .txt로 저장하면 돼요')}catch(e){S.exportText=txt;render();toast('아래 글을 직접 복사해 주세요')}return}
+ if(window.STANDALONE){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='anki-flashcards.txt';document.body.appendChild(a);a.click();a.remove();toast('저장했어요')}catch(e){S.exportText=txt;render();toast('아래 글을 직접 복사해 주세요')}return}
+ try{const dl=S.local?null:await window.claude.use('downloads');if(!dl)throw 0;await dl.save({filename:'anki-flashcards.txt',data:txt});toast('저장했어요')}
+ catch(e){S.exportText=txt;render();toast('파일 저장이 안 돼서 아래에 글로 보여 드려요')}
+}
+function onInput(e){
+ const t=e.target;
+ if(t.id==='ans'&&S.lesson){sfx('tap');S.lesson.typed=t.value;const b=$('#chk');if(b)b.disabled=!t.value.trim();return}
+ if(S.view==='edit'&&S.draft){if(t.dataset.f)S.draft[t.dataset.f]=t.value;else if(t.dataset.ch!=null)S.draft.choices[+t.dataset.ch]=t.value}
+}
+function onChange(e){
+ const t=e.target,a=t.dataset.act;
+ if(a==='setGoal'||a==='setNew'||a==='setSound'){
+  if(!S.profileLoaded&&S.uid){toast('기록을 불러온 뒤 다시 해 주세요');return}
+  const p=P();if(a==='setSound')p.sound=t.checked;else p[a==='setGoal'?'goal':'newPer']=+t.value;
+  S.profile=p;saveProfile();if(a==='setSound'&&p.sound)sfx('ok');render();
+ }
+ else if(S.view==='edit'&&S.draft&&t.dataset.f)S.draft[t.dataset.f]=t.value;
+}
+function onKey(e){
+ if(S.modal){if(e.key==='Escape'){S.modal=null;renderModal()}else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('[data-act=mOk]')?.click()}return}
+ if(S.view!=='lesson'||!S.lesson)return;
+ const L=S.lesson,c=cur();if(!c)return;
+ if(e.key==='Enter'){
+  e.preventDefault();
+  if(c.type==='flip'){if(L.phase==='ask'){L.phase='check';render()}}
+  else if(L.phase==='ask')checkAnswer();else grade(L.ok?2:0);
+ }else if(e.target.tagName!=='INPUT'){
+  if(c.type==='mc'&&L.phase==='ask'&&/^[1-6]$/.test(e.key)&&+e.key<=(c.choices||[]).length){L.sel=+e.key-1;sfx('tap');render()}
+  else if(c.type==='cloze'&&L.phase==='ask'&&/^[1-9]$/.test(e.key)){const z=L.cz,i=+e.key-1;if(z&&z.tiles[i]&&!z.fill.includes(i)){const j=z.fill.indexOf(null);if(j>=0){z.fill[j]=i;sfx('tap');render()}}}
+  else if(c.type==='cloze'&&L.phase==='ask'&&e.key==='Backspace'){const z=L.cz;for(let j=z.fill.length-1;j>=0;j--)if(z.fill[j]!=null){z.fill[j]=null;render();break}}
+  else if(c.type==='flip'&&L.phase==='check'&&/^[1-4]$/.test(e.key))grade(+e.key-1);
+  else if(c.type==='flip'&&L.phase==='ask'&&e.key===' '){e.preventDefault();L.phase='check';render()}
+ }
+}
+document.addEventListener('click',act);
+document.addEventListener('input',onInput);
+document.addEventListener('change',onChange);
+document.addEventListener('keydown',onKey);
+document.addEventListener('selectionchange',onSel);
+
+/* keep lesson/draft across page updates */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({view:S.view,lesson:S.lesson,draft:S.draft,deckSel:S.deckSel}));
+function restore(d){if(d&&d.view){if(d.view==='lesson'&&(!d.lesson||!d.lesson.sch))return;if(d.view==='edit'&&!d.draft)return;if(d.view==='result')return;S.view=d.view;S.lesson=d.lesson||null;S.draft=d.draft||null;S.deckSel=d.deckSel||'all'}}
+if(hot?.ready)hot.ready(d=>{restore(d);render()});else restore(hot?.data);
+render();
+boot();
+}
+</script>
+</body>
+</html>
